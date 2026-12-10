@@ -28,8 +28,21 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Khởi tạo Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Khởi tạo Android SDK & Chấp nhận bản quyền
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_DIR" ]; then
+            SDK_DIR="$HOME/android-sdk"
+            mkdir -p "$SDK_DIR/cmdline-tools"
+            curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdtools.zip
+            unzip -q /tmp/cmdtools.zip -d "$SDK_DIR/cmdline-tools"
+            mv "$SDK_DIR/cmdline-tools/cmdline-tools" "$SDK_DIR/cmdline-tools/latest"
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          mkdir -p "$SDK_DIR/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee" > "$SDK_DIR/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$SDK_DIR/licenses/android-sdk-preview-license"
 
       - name: Cài đặt Gradle 8.7
         uses: gradle/actions/setup-gradle@v4
@@ -38,10 +51,10 @@ jobs:
 
       - name: Biên dịch file FptTvHelper.apk
         working-directory: tv-agent-android
-        run: gradle assembleRelease --no-daemon
+        run: gradle assembleDebug --no-daemon
 
       - name: Đổi tên file APK dễ nhận biết
-        run: cp tv-agent-android/app/build/outputs/apk/release/app-release.apk FptTvHelper.apk
+        run: cp tv-agent-android/app/build/outputs/apk/debug/app-debug.apk FptTvHelper.apk
 
       - name: Tải FptTvHelper.apk lên mục Artifacts
         uses: actions/upload-artifact@v4

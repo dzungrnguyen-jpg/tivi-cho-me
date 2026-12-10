@@ -48,14 +48,14 @@ git init
 git add .
 git commit -m "Khoi tao he thong Tivi Cua Me"
 git branch -M main
-git remote add origin https://github.com/<TEN_GITHUB_CUA_BAN>/tivi-cho-me.git
+git remote add origin https://github.com/dzungrnguyen-jpg/tivi-cho-me.git
 git push -u origin main
 ```
 
 4. Chờ khoảng **2–3 phút**, vào tab **Actions** trên GitHub:
    - Bạn sẽ thấy luồng **Build TV APK & Deploy Web Remote** báo xanh ✅.
-   - Trang Web App của bạn đã sẵn sàng tại: `https://<TEN_GITHUB_CUA_BAN>.github.io/tivi-cho-me/`
-   - File cài cho TV cũng có sẵn tại: `https://<TEN_GITHUB_CUA_BAN>.github.io/tivi-cho-me/FptTvHelper.apk` (hoặc tải trong mục **Artifacts** của tab Actions).
+   - Trang Web App của bạn đã sẵn sàng tại: `https://dzungrnguyen-jpg.github.io/tivi-cho-me/`
+   - File cài cho TV cũng có sẵn tại: `https://dzungrnguyen-jpg.github.io/tivi-cho-me/FptTvHelper.apk` (hoặc tải trong mục **Artifacts** của tab Actions).
 
 ---
 
@@ -67,7 +67,7 @@ git push -u origin main
    - *Mục đích:* Gom cố định 7 kênh này vào đầu danh sách **Yêu thích**, giúp Trợ lý trên TV dò thấy kênh nhanh gấp 5 lần và không bao giờ bị trôi khi FPT Play thêm kênh mới.
 
 ### 3.2. Cài đặt `FptTvHelper.apk` lên TV TCL
-- **Cách nhanh không cần USB:** Mở CH Play trên TV TCL, tải app miễn phí **Downloader by AFTVnews** (hoặc **Send Files to TV**), nhập link `https://<TEN_GITHUB_CUA_BAN>.github.io/tivi-cho-me/FptTvHelper.apk` để cài đặt (nhớ cấp quyền *Cài đặt ứng dụng không rõ nguồn gốc*).
+- **Cách nhanh không cần USB:** Mở CH Play trên TV TCL, tải app miễn phí **Downloader by AFTVnews** (hoặc **Send Files to TV**), nhập link `https://dzungrnguyen-jpg.github.io/tivi-cho-me/FptTvHelper.apk` để cài đặt (nhớ cấp quyền *Cài đặt ứng dụng không rõ nguồn gốc*).
 - Mở ứng dụng **Tivi Của Mẹ (TV Helper)** trên TV:
   1. Bấm nút **`1. BẬT QUYỀN TRỢ NĂNG (ACCESSIBILITY)`** -> tìm dòng **Trợ lý Tivi Của Mẹ (Tự chọn kênh FPT Play)** -> gạt sang **BẬT (Allow)**.
   2. Nhìn lên màn hình TV sẽ thấy dòng địa chỉ nội bộ, ví dụ: `http://192.168.1.55:8765`.
@@ -83,7 +83,7 @@ git push -u origin main
 ## Bước 4: Cài Lên Điện Thoại Samsung Của Bạn (Điều Khiển 4G/5G)
 
 1. Mở trình duyệt Chrome trên điện thoại Samsung vào:
-   `https://<TEN_GITHUB_CUA_BAN>.github.io/tivi-cho-me/?mode=admin`
+   `https://dzungrnguyen-jpg.github.io/tivi-cho-me/?mode=admin`
 2. Kéo xuống mục cuối, dán **Firebase URL** và **Mã Phòng Bảo Mật** -> bấm **Lưu kết nối trên máy này**.
 3. Bấm menu `⋮` góc phải Chrome -> chọn **Thêm vào màn hình chính (Add to Home screen)** -> chọn **Cài đặt**.
 4. Bấm nút **📋 Chép Link cài cho Tablet Mẹ** rồi gửi link đó qua Zalo (hoặc tin nhắn) sang máy Xiaomi Pad 7.
