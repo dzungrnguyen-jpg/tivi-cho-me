@@ -1,0 +1,19 @@
+{
+  "name": "Tivi Của Mẹ",
+  "short_name": "Tivi Của Mẹ",
+  "description": "Bảng chọn kênh Tivi cỡ lớn chống rung tay cho Mẹ & điều khiển từ xa qua 4G",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#0b1120",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

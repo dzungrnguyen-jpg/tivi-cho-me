@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Tivi Của Mẹ</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body class="mom-mode">
+
+  <!-- ==================== 1. GIAO DIỆN CỦA MẸ (XIAOMI PAD 7) ==================== -->
+  <main id="momView" class="mom-screen">
+    <header class="mom-topbar">
+      <div class="mom-status-pill">
+        <span id="momOnlineDot" class="status-dot"></span>
+        <span id="momOnlineText">Đang kiểm tra Tivi...</span>
+      </div>
+      <div id="momCurrentInfo" class="mom-current-info">
+        Chạm vào ô kênh để mở Tivi
+      </div>
+      <button id="btnHoldAdmin" class="admin-hold-btn" type="button">
+        <span id="holdProgressFill" class="admin-hold-fill"></span>
+        <span style="position:relative;">⚙️ Con cài đặt (Giữ 3 giây)</span>
+      </button>
+    </header>
+
+    <section class="mom-grid" aria-label="Bảng chọn kênh Tivi của Mẹ">
+      <!-- Hàng 1: 4 kênh -->
+      <div class="mom-tile ch-vtv3" data-action="CHANNEL" data-payload="VTV3" data-speak="Đang mở kênh Vê Tê Vê 3, Mẹ chờ một chút nhé">
+        <div class="channel-logo-box"><span class="channel-logo-text">VTV3</span></div>
+        <div class="tile-title">Kênh VTV3</div>
+        <div class="tile-sub">Giải trí • Phim</div>
+      </div>
+
+      <div class="mom-tile ch-vtv1" data-action="CHANNEL" data-payload="VTV1" data-speak="Đang mở kênh Vê Tê Vê 1 Thời sự, Mẹ chờ một chút nhé">
+        <div class="channel-logo-box"><span class="channel-logo-text">VTV1</span></div>
+        <div class="tile-title">Kênh VTV1</div>
+        <div class="tile-sub">Thời sự • Tin tức</div>
+      </div>
+
+      <div class="mom-tile ch-htv7" data-action="CHANNEL" data-payload="HTV7" data-speak="Đang mở kênh Hát Tê Vê 7, Mẹ chờ một chút nhé">
+        <div class="channel-logo-box"><span class="channel-logo-text">HTV7</span></div>
+        <div class="tile-title">Kênh HTV7</div>
+        <div class="tile-sub">Đài TP.HCM 7</div>
+      </div>
+
+      <div class="mom-tile ch-htv9" data-action="CHANNEL" data-payload="HTV9" data-speak="Đang mở kênh Hát Tê Vê 9, Mẹ chờ một chút nhé">
+        <div class="channel-logo-box"><span class="channel-logo-text">HTV9</span></div>
+        <div class="tile-title">Kênh HTV9</div>
+        <div class="tile-sub">Đài TP.HCM 9</div>
+      </div>
+
+      <!-- Hàng 2: 3 kênh Vĩnh Long + Nút Mở toàn màn hình / Tải lại kênh -->
+      <div class="mom-tile ch-thvl1" data-action="CHANNEL" data-payload="THVL1" data-speak="Đang mở kênh Vĩnh Long 1, Mẹ chờ một chút nhé">
+        <div class="channel-logo-box"><span class="channel-logo-text">THVL1</span></div>
+        <div class="tile-title">Vĩnh Long 1</div>
+        <div class="tile-sub">Phim • Cải lương</div>
+      </div>
+
+      <div class="mom-tile ch-thvl2" data-action="CHANNEL" data-payload="THVL2" data-speak="Đang mở kênh Vĩnh Long 2, Mẹ chờ một chút nhé">
+        <div class="channel-logo-box"><span class="channel-logo-text">THVL2</span></div>
+        <div class="tile-title">Vĩnh Long 2</div>
+        <div class="tile-sub">Truyền hình VL 2</div>
+      </div>
+
+      <div class="mom-tile ch-thvl3" data-action="CHANNEL" data-payload="THVL3" data-speak="Đang mở kênh Vĩnh Long 3, Mẹ chờ một chút nhé">
+        <div class="channel-logo-box"><span class="channel-logo-text">THVL3</span></div>
+        <div class="tile-title">Vĩnh Long 3</div>
+        <div class="tile-sub">Truyền hình VL 3</div>
+      </div>
+
+      <div id="tileFullscreenOrRetry" class="mom-tile ctrl-fullscreen" data-action="FULLSCREEN_OR_RETRY" data-payload="">
+        <div class="ctrl-icon">📺</div>
+        <div id="fullscreenTileTitle" class="tile-title">TOÀN MÀN HÌNH</div>
+        <div id="fullscreenTileSub" class="tile-sub">Mở rộng bảng điều khiển</div>
+      </div>
+
+      <!-- Hàng 3: Bật Tivi, To tiếng, Nhỏ tiếng, Tắt Tivi -->
+      <div class="mom-tile ctrl-power-on" data-action="POWER_ON" data-payload="RESUME_CHANNEL" data-speak="Đang bật Tivi lên cho Mẹ">
+        <div class="ctrl-icon">🟢</div>
+        <div class="tile-title">BẬT TIVI</div>
+        <div class="tile-sub">Mở sáng Tivi</div>
+      </div>
+
+      <div class="mom-tile ctrl-vol-up" data-action="VOL_UP" data-payload="2" data-cooldown="850" data-speak="Tăng âm lượng to hơn">
+        <div class="ctrl-icon">🔊 +</div>
+        <div class="tile-title">TO TIẾNG</div>
+        <div class="tile-sub">Nghe rõ hơn</div>
+      </div>
+
+      <div class="mom-tile ctrl-vol-down" data-action="VOL_DOWN" data-payload="2" data-cooldown="850" data-speak="Giảm nhỏ âm lượng">
+        <div class="ctrl-icon">🔉 −</div>
+        <div class="tile-title">NHỎ TIẾNG</div>
+        <div class="tile-sub">Giảm bớt tiếng</div>
+      </div>
+
+      <div class="mom-tile ctrl-power-off" data-action="POWER_OFF" data-payload="" data-speak="Đã tắt Tivi cho Mẹ nghỉ ngơi">
+        <div class="ctrl-icon">🔴</div>
+        <div class="tile-title">TẮT TIVI</div>
+        <div class="tile-sub">Nghỉ xem Tivi</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hộp thông báo khóa chống rung tay khi đang chuyển kênh -->
+  <div id="cooldownOverlay" class="cooldown-overlay hidden">
+    <div class="cooldown-box">
+      <div id="cooldownTitle" class="cooldown-title">📺 ĐANG MỞ KÊNH VTV3</div>
+      <div id="cooldownSub" class="cooldown-sub">Mẹ bỏ tay ra và chờ Tivi chuyển kênh nhé...</div>
+      <div class="cooldown-bar-track">
+        <div id="cooldownBarFill" class="cooldown-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn tối tự động ban đêm (22:30 - 05:30) -->
+  <div id="nightVeil" class="night-veil hidden">
+    <h2>🌙 Chế độ ban đêm</h2>
+    <p style="font-size:22px;">Mẹ chạm nhẹ vào bất kỳ đâu trên màn hình để mở bảng chọn kênh Tivi</p>
+  </div>
+
+  <!-- ==================== 2. GIAO DIỆN CỦA CON QUA 4G (ĐIỆN THOẠI SAMSUNG) ==================== -->
+  <main id="adminView" class="admin-screen hidden">
+    <div class="admin-header">
+      <h1>📱 Điều khiển Tivi Từ Xa (4G/5G)</h1>
+      <button id="btnSwitchToMom" class="btn-switch-mom" type="button">👵 Mở giao diện của Mẹ</button>
+    </div>
+
+    <!-- Trạng thái TV thời gian thực -->
+    <section class="card">
+      <h2>
+        <span>📡 Trạng thái TV TCL ở nhà</span>
+        <button id="btnRefreshStatus" class="admin-btn" style="padding:6px 10px;font-size:13px;" type="button">🔄 Làm mới</button>
+      </h2>
+      <div class="status-grid">
+        <div class="stat-item">
+          <div class="stat-label">Kết nối mạng TV</div>
+          <div id="admOnline" class="stat-value">Đang kiểm tra...</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Màn hình TV</div>
+          <div id="admPower" class="stat-value">--</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Kênh gần nhất & Âm lượng</div>
+          <div id="admChannelVol" class="stat-value">--</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Quyền Trợ năng (TV)</div>
+          <div id="admA11y" class="stat-value">--</div>
+        </div>
+      </div>
+      <div id="admLastResult" class="last-action-banner">Chưa có phản hồi từ TV</div>
+    </section>
+
+    <!-- Chọn nhanh kênh giúp Mẹ -->
+    <section class="card">
+      <h2>⚡ Mở kênh nhanh giúp Mẹ qua 4G</h2>
+      <div class="admin-ch-grid">
+        <button class="admin-btn blue" data-adm-cmd="CHANNEL" data-adm-pay="VTV3">VTV3</button>
+        <button class="admin-btn blue" data-adm-cmd="CHANNEL" data-adm-pay="VTV1">VTV1</button>
+        <button class="admin-btn blue" data-adm-cmd="CHANNEL" data-adm-pay="HTV7">HTV7</button>
+        <button class="admin-btn blue" data-adm-cmd="CHANNEL" data-adm-pay="HTV9">HTV9</button>
+        <button class="admin-btn amber" data-adm-cmd="CHANNEL" data-adm-pay="THVL1">THVL1</button>
+        <button class="admin-btn amber" data-adm-cmd="CHANNEL" data-adm-pay="THVL2">THVL2</button>
+        <button class="admin-btn amber" data-adm-cmd="CHANNEL" data-adm-pay="THVL3">THVL3</button>
+        <button class="admin-btn" data-adm-cmd="LAUNCH_FPT" data-adm-pay="">Mở FPT</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px;">
+        <button class="admin-btn green" data-adm-cmd="POWER_ON" data-adm-pay="RESUME_CHANNEL">🟢 Bật TV</button>
+        <button class="admin-btn" data-adm-cmd="MUTE" data-adm-pay="">🔇 Tắt tiếng</button>
+        <button class="admin-btn red" data-adm-cmd="POWER_OFF" data-adm-pay="">🔴 Tắt TV</button>
+      </div>
+
+      <div class="vol-row">
+        <span>🔉</span>
+        <input id="admVolSlider" type="range" min="0" max="100" value="35" />
+        <span id="admVolLabel" style="min-width:44px;font-weight:700;">35%</span>
+        <button id="btnSetVol" class="admin-btn" style="padding:8px 12px;font-size:13px;" type="button">Đặt</button>
+      </div>
+    </section>
+
+    <!-- Cụm phím Remote ảo & Đọc chữ trên màn hình TV để gỡ kẹt quảng cáo từ xa -->
+    <section class="card">
+      <h2>🎮 Remote điều hướng & Gỡ kẹt từ xa</h2>
+      <div class="dpad-wrap">
+        <div></div>
+        <button class="dpad-btn" data-dpad="UP">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-dpad="LEFT">◀</button>
+        <button class="dpad-btn ok-center" data-dpad="OK">OK</button>
+        <button class="dpad-btn" data-dpad="RIGHT">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-dpad="DOWN">▼</button>
+        <div></div>
+      </div>
+      <div class="dpad-extra-row">
+        <button class="admin-btn" data-dpad="BACK" style="flex:1;">↩ Quay lại (Back)</button>
+        <button class="admin-btn" data-dpad="HOME" style="flex:1;">⌂ Màn hình chính TV</button>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:13px;color:#94a3b8;">👁️ Các chữ đang hiện trên màn hình TV (bấm vào chữ để chọn):</span>
+          <button class="admin-btn" data-adm-cmd="INSPECT_UI" data-adm-pay="" style="padding:5px 10px;font-size:12px;">Quét chữ TV</button>
+        </div>
+        <div id="admScreenTexts" class="screen-texts-box">
+          <span style="color:#64748b;font-size:13px;">Chưa có dữ liệu màn hình...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ghi kịch bản Macro dự phòng cho từng kênh -->
+    <section class="card">
+      <h2>🛠️ Tinh chỉnh kịch bản mở kênh (Dự phòng)</h2>
+      <p style="font-size:13px;color:#94a3b8;margin-top:0;">
+        Mặc định TV tự đọc chữ để tìm kênh. Nếu có kênh nào FPT Play chỉ hiện logo không có chữ, bạn có thể bấm <b>Ghi thao tác</b> rồi dùng phím mũi tên ở trên dẫn tới kênh đó và lưu lại.
+      </p>
+      <div class="form-group">
+        <label>Chọn kênh cần tinh chỉnh</label>
+        <select id="macroChannelSelect">
+          <option value="VTV3">VTV3</option>
+          <option value="VTV1">VTV1</option>
+          <option value="HTV7">HTV7</option>
+          <option value="HTV9">HTV9</option>
+          <option value="THVL1">THVL1</option>
+          <option value="THVL2">THVL2</option>
+          <option value="THVL3">THVL3</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Chuỗi thao tác Macro (để trống = dùng chế độ Trợ năng tự dò thông minh)</label>
+        <input id="macroStepsInput" placeholder="Ví dụ: LAUNCH_FPT,WAIT:2500,TEXT:Truyền hình,WAIT:1200,RIGHT:2,OK" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button id="btnToggleRecordMacro" class="admin-btn amber" style="flex:1;font-size:13px;" type="button">⏺ Bắt đầu ghi thao tác</button>
+        <button id="btnSaveMacroToTv" class="admin-btn green" style="flex:1;font-size:13px;" type="button">💾 Lưu kịch bản lên TV</button>
+      </div>
+    </section>
+
+    <!-- Cấu hình kết nối Firebase & Chia sẻ nhanh sang Tablet của Mẹ -->
+    <section class="card">
+      <h2>☁️ Kết nối Đám mây Firebase & Đồng bộ Tablet Mẹ</h2>
+      <div class="form-group">
+        <label>Firebase Realtime Database URL</label>
+        <input id="cfgFirebaseUrl" placeholder="https://ten-du-an-default-rtdb.asia-southeast1.firebasedatabase.app" />
+      </div>
+      <div class="form-group">
+        <label>Mã Phòng Bảo Mật (đặt giống hệt trên TV TCL)</label>
+        <input id="cfgRoomKey" placeholder="Ví dụ: nha-me-8899" />
+      </div>
+      <div class="form-group">
+        <label>Chế độ khi bấm Tắt TV</label>
+        <select id="cfgSleepMode">
+          <option value="BLACK_SCREEN">Ngủ màn hình đen & tắt tiếng (Giữ Wi-Fi 100% luôn bật lại được)</option>
+          <option value="SYSTEM_SLEEP">Tắt Standby hệ thống (Cần bật Khởi động nhanh trên TV TCL)</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="btnSaveConfig" class="admin-btn blue" style="flex:1;" type="button">💾 Lưu kết nối trên máy này</button>
+        <button id="btnCopyMomLink" class="admin-btn green" style="flex:1;" type="button">📋 Chép Link cài cho Tablet Mẹ</button>
+      </div>
+      <div style="margin-top:10px;">
+        <a href="./FptTvHelper.apk" download class="admin-btn" style="display:block;text-align:center;text-decoration:none;font-size:14px;">
+          📥 Tải file FptTvHelper.apk (dùng để cài lên TV TCL)
+        </a>
+      </div>
+      <p id="cfgNotice" style="font-size:13px;color:#4ade80;margin:10px 0 0;"></p>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

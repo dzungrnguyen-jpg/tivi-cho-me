@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tivi Của Mẹ (TV Helper)</string>
+    <string name="accessibility_service_label">Trợ lý Tivi Của Mẹ (Tự chọn kênh FPT Play)</string>
+    <string name="accessibility_service_description">Giúp tự động mở ứng dụng FPT Play, đóng quảng cáo và chọn đúng kênh truyền hình (VTV1, VTV3, HTV7, HTV9, THVL1, THVL2, THVL3) khi Mẹ bấm từ máy tính bảng hoặc con điều khiển từ xa qua 4G.</string>
+</resources>
