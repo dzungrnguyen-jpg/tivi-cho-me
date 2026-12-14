@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
+import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -54,6 +55,8 @@ class TvAgentService : Service() {
     private var sseJob: Job? = null
     private var heartbeatJob: Job? = null
     private var localServer: LocalSetupHttpServer? = null
+    private var keepAliveWakeLock: PowerManager.WakeLock? = null
+    private var keepAliveWifiLock: WifiManager.WifiLock? = null
 
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -72,6 +75,7 @@ class TvAgentService : Service() {
     override fun onCreate() {
         super.onCreate()
         startForegroundCompat()
+        acquireBackgroundKeepAliveLocks()
         startLocalHttpServer()
         restartCloudSync()
     }
@@ -92,9 +96,55 @@ class TvAgentService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        releaseBackgroundKeepAliveLocks()
         localServer?.stop()
         scope.cancel()
         super.onDestroy()
+    }
+
+    private fun acquireBackgroundKeepAliveLocks() {
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (keepAliveWakeLock == null) {
+                keepAliveWakeLock = pm.newWakeLock(
+                    PowerManager.PARTIAL_WAKE_LOCK,
+                    "TiviChoMe:KeepAliveCpu"
+                ).apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }
+        } catch (_: Exception) {
+        }
+        try {
+            val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            if (keepAliveWifiLock == null) {
+                @Suppress("DEPRECATION")
+                val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                } else {
+                    WifiManager.WIFI_MODE_FULL_HIGH_PERF
+                }
+                keepAliveWifiLock = wm.createWifiLock(mode, "TiviChoMe:KeepAliveWifi").apply {
+                    setReferenceCounted(false)
+                    acquire()
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun releaseBackgroundKeepAliveLocks() {
+        try {
+            if (keepAliveWakeLock?.isHeld == true) keepAliveWakeLock?.release()
+        } catch (_: Exception) {
+        }
+        try {
+            if (keepAliveWifiLock?.isHeld == true) keepAliveWifiLock?.release()
+        } catch (_: Exception) {
+        }
+        keepAliveWakeLock = null
+        keepAliveWifiLock = null
     }
 
     private fun startForegroundCompat() {
@@ -441,14 +491,18 @@ class TvAgentService : Service() {
         }
         try {
             val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (!pm.isInteractive) {
+                // Dùng cả WakeLock lẫn WakeUpActivity (setTurnScreenOn) để đánh thức màn hình Android TV 11-14
+                WakeUpActivity.launch(this)
+            }
             @Suppress("DEPRECATION")
             val wl = pm.newWakeLock(
-                PowerManager.FULL_WAKE_LOCK or
+                PowerManager.SCREEN_BRIGHT_WAKE_LOCK or
                     PowerManager.ACQUIRE_CAUSES_WAKEUP or
                     PowerManager.ON_AFTER_RELEASE,
                 "TiviChoMe:WakeLock"
             )
-            wl.acquire(3000L)
+            wl.acquire(4000L)
         } catch (_: Exception) {
         }
     }
