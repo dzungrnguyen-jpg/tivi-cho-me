@@ -13,6 +13,7 @@ import android.text.InputType
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -149,13 +150,19 @@ class MainActivity : AppCompatActivity() {
         edtFirebaseUrl = createTvEditText(
             hint = "Firebase URL (https://...-default-rtdb.asia-southeast1.firebasedatabase.app)",
             initial = AppConfig.getFirebaseUrl(this)
-        )
+        ).apply {
+            id = View.generateViewId()
+            imeOptions = EditorInfo.IME_ACTION_NEXT
+        }
         configCard.addView(edtFirebaseUrl)
 
         edtRoomKey = createTvEditText(
             hint = "Mã phòng bảo mật (ví dụ: nha-me-8899)",
             initial = AppConfig.getRoomKey(this)
-        )
+        ).apply {
+            id = View.generateViewId()
+            imeOptions = EditorInfo.IME_ACTION_DONE
+        }
         configCard.addView(edtRoomKey)
 
         val btnSave = createTvButton("💾 LƯU CẤU HÌNH & KẾT NỐI", "#2563EB") {
@@ -168,7 +175,15 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.startForegroundService(this, reloadIntent)
             Toast.makeText(this, "Đã lưu cấu hình Firebase!", Toast.LENGTH_SHORT).show()
             refreshDashboardStatus()
+        }.apply {
+            id = View.generateViewId()
         }
+
+        // Gắn rõ thứ tự di chuyển lên/xuống cho remote TV giữa 2 ô nhập và nút Lưu
+        edtFirebaseUrl.nextFocusDownId = edtRoomKey.id
+        edtRoomKey.nextFocusUpId = edtFirebaseUrl.id
+        edtRoomKey.nextFocusDownId = btnSave.id
+        btnSave.nextFocusUpId = edtRoomKey.id
         configCard.addView(btnSave, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
@@ -210,6 +225,12 @@ class MainActivity : AppCompatActivity() {
         val configured = AppConfig.isConfigured(this)
         val connected = TvAgentService.cloudConnected
         val room = AppConfig.getRoomKey(this)
+        if (!edtFirebaseUrl.hasFocus() && edtFirebaseUrl.text.isNullOrBlank()) {
+            edtFirebaseUrl.setText(AppConfig.getFirebaseUrl(this))
+        }
+        if (!edtRoomKey.hasFocus() && edtRoomKey.text.isNullOrBlank()) {
+            edtRoomKey.setText(room)
+        }
         tvStatusCloud.text = when {
             !configured -> "☁️ Kết nối 4G/Tablet: Chưa nhập Firebase URL & Mã phòng"
             connected -> "✅ Kết nối 4G/Tablet: ONLINE (Phòng: $room) — Trạng thái: ${TvAgentService.lastActionStatus}"
