@@ -273,11 +273,21 @@ class FptAccessibilityService : AccessibilityService() {
             return true
         }
 
-        // 2. Deep Link nếu có
-        if (channel.deepLinkUri.isNotBlank()) {
-            if (FptPlayInspector.launchDeepLink(context, channel.deepLinkUri)) {
-                delay(1200)
-                report(AccessibilityPhase.COMPLETED, "Đã mở ${channel.name}", 3000L)
+        // 2. Deep Link chính thức của FPT Play (mở thẳng kênh trong 1-2 giây, chính xác 100%)
+        val resolvedDeepLink = channel.resolvedDeepLinkUri()
+        if (resolvedDeepLink.isNotBlank()) {
+            if (FptPlayInspector.launchDeepLink(context, resolvedDeepLink)) {
+                report(AccessibilityPhase.WAIT_FPT_READY, "Đang mở thẳng ${channel.name}...", 6000L)
+                delay(1800L)
+                // Tự động đóng popup quảng cáo nếu FPT Play hiện thông báo sau khi mở Deep Link
+                rootInActiveWindow?.let { root ->
+                    val adNode = findNodeByExactOrContains(root, AD_DISMISS_LABELS, exactOnly = true)
+                    if (adNode != null) {
+                        clickNodeOrTap(adNode)
+                        delay(600L)
+                    }
+                }
+                report(AccessibilityPhase.COMPLETED, "Đã chuyển sang ${channel.name}", 2500L)
                 return true
             }
         }
@@ -370,10 +380,12 @@ class FptAccessibilityService : AccessibilityService() {
                 }
             }
 
-            // F. Focus-scan D-Pad từng ô để lộ tên kênh
+            // F. Focus-scan D-Pad từng ô (tránh bấm DOWN khi đang ở player Lịch phát sóng)
             scanStepCount++
+            val inLivePlayerBar = visibleTexts.any { it.contains("Lịch phát sóng", ignoreCase = true) }
             when {
-                scanStepCount == 1 -> dpadMove("DOWN")
+                inLivePlayerBar && scanStepCount == 1 -> pressOk()
+                scanStepCount == 1 -> dpadMove("LEFT")
                 scanStepCount % 5 == 0 -> {
                     if (!scrollAnyContainer(root, forward = true)) {
                         dpadMove("DOWN")

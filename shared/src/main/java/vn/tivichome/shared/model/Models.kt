@@ -30,6 +30,19 @@ data class ChannelItem(
         aliases.forEach { if (it.isNotBlank()) result.add(it.trim()) }
         return result.toList()
     }
+
+    /**
+     * Trả về Deep Link mở thẳng kênh trên FPT Play (https://fptplay.vn/xem-truyen-hinh/<slug>).
+     * Ưu tiên deepLinkUri người dùng cấu hình; nếu trống sẽ tự ánh xạ theo bảng kênh chuẩn Việt Nam.
+     */
+    fun resolvedDeepLinkUri(): String {
+        if (deepLinkUri.isNotBlank()) return deepLinkUri.trim()
+        val key = (id.ifBlank { fptKeyword.ifBlank { name } }).trim().lowercase()
+        val slug = DefaultChannels.KNOWN_SLUGS[key]
+            ?: DefaultChannels.KNOWN_SLUGS[name.trim().lowercase()]
+            ?: DefaultChannels.KNOWN_SLUGS[fptKeyword.trim().lowercase()]
+        return if (slug != null) "https://fptplay.vn/xem-truyen-hinh/$slug" else ""
+    }
 }
 
 /**
@@ -151,6 +164,40 @@ object DefaultChannels {
     const val DEFAULT_WALLPAPER_URL =
         "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80"
 
+    val KNOWN_SLUGS: Map<String, String> = mapOf(
+        "vtv1" to "vtv1-hd",
+        "vtv1 hd" to "vtv1-hd",
+        "vtv2" to "vtv2-hd",
+        "vtv2 hd" to "vtv2-hd",
+        "vtv3" to "vtv3-hd",
+        "vtv3 hd" to "vtv3-hd",
+        "vtv4" to "vtv4-hd",
+        "vtv4 hd" to "vtv4-hd",
+        "vtv5" to "vtv5-hd",
+        "vtv5 hd" to "vtv5-hd",
+        "vtv6" to "vtv-can-tho",
+        "vtv6 hd" to "vtv-can-tho",
+        "vtv cần thơ" to "vtv-can-tho",
+        "vtv7" to "vtv7-hd",
+        "vtv7 hd" to "vtv7-hd",
+        "vtv8" to "vtv8-hd",
+        "vtv8 hd" to "vtv8-hd",
+        "vtv9" to "vtv9-hd",
+        "vtv9 hd" to "vtv9-hd",
+        "htv7" to "htv7-hd",
+        "htv7 hd" to "htv7-hd",
+        "htv9" to "htv9-hd",
+        "htv9 hd" to "htv9-hd",
+        "thvl1" to "thvl1-hd",
+        "thvl1 hd" to "thvl1-hd",
+        "thvl2" to "thvl2-hd",
+        "thvl2 hd" to "thvl2-hd",
+        "thvl3" to "thvl3-hd",
+        "thvl3 hd" to "thvl3-hd",
+        "thvl4" to "thvl4-hd",
+        "thvl4 hd" to "thvl4-hd"
+    )
+
     val ITEMS: List<ChannelItem> = listOf(
         ChannelItem(
             id = "vtv1",
@@ -158,8 +205,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/VTV1_logo_2013_final.svg/512px-VTV1_logo_2013_final.svg.png",
             fptKeyword = "VTV1 HD",
             aliases = listOf("VTV1 HD", "VTV1", "VTV 1"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv1-hd",
             channelNumber = 1,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 0
         ),
         ChannelItem(
@@ -168,8 +216,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/VTV2_logo_2013_final.svg/512px-VTV2_logo_2013_final.svg.png",
             fptKeyword = "VTV2 HD",
             aliases = listOf("VTV2 HD", "VTV2", "VTV 2"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv2-hd",
             channelNumber = 2,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 1
         ),
         ChannelItem(
@@ -178,8 +227,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/VTV3_logo_2013_final.svg/512px-VTV3_logo_2013_final.svg.png",
             fptKeyword = "VTV3 HD",
             aliases = listOf("VTV3 HD", "VTV3", "VTV 3"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv3-hd",
             channelNumber = 3,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 2
         ),
         ChannelItem(
@@ -188,8 +238,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/VTV4_logo_2013_final.svg/512px-VTV4_logo_2013_final.svg.png",
             fptKeyword = "VTV4 HD",
             aliases = listOf("VTV4 HD", "VTV4", "VTV 4"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv4-hd",
             channelNumber = 4,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 3
         ),
         ChannelItem(
@@ -198,8 +249,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/VTV5_logo_2013_final.svg/512px-VTV5_logo_2013_final.svg.png",
             fptKeyword = "VTV5 HD",
             aliases = listOf("VTV5 HD", "VTV5", "VTV 5"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv5-hd",
             channelNumber = 5,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 4
         ),
         ChannelItem(
@@ -208,8 +260,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/VTV_C%E1%BA%A7n_Th%C6%A1_logo_2022.svg/512px-VTV_C%E1%BA%A7n_Th%C6%A1_logo_2022.svg.png",
             fptKeyword = "VTV Cần Thơ",
             aliases = listOf("VTV Cần Thơ", "VTV6", "VTV6 HD"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv-can-tho",
             channelNumber = 6,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 5
         ),
         ChannelItem(
@@ -218,8 +271,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/VTV7_logo_2016.svg/512px-VTV7_logo_2016.svg.png",
             fptKeyword = "VTV7 HD",
             aliases = listOf("VTV7 HD", "VTV7", "VTV 7"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv7-hd",
             channelNumber = 7,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 6
         ),
         ChannelItem(
@@ -228,8 +282,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/VTV8_logo_2016.svg/512px-VTV8_logo_2016.svg.png",
             fptKeyword = "VTV8 HD",
             aliases = listOf("VTV8 HD", "VTV8", "VTV 8"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv8-hd",
             channelNumber = 8,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 7
         ),
         ChannelItem(
@@ -238,8 +293,9 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/b/be/VTV9_logo_2016.svg/512px-VTV9_logo_2016.svg.png",
             fptKeyword = "VTV9 HD",
             aliases = listOf("VTV9 HD", "VTV9", "VTV 9"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv9-hd",
             channelNumber = 9,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 8
         ),
         ChannelItem(
@@ -248,8 +304,9 @@ object DefaultChannels {
             logoUrl = "",
             fptKeyword = "HTV7 HD",
             aliases = listOf("HTV7 HD", "HTV7", "HTV 7"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/htv7-hd",
             channelNumber = 10,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 9
         ),
         ChannelItem(
@@ -258,8 +315,9 @@ object DefaultChannels {
             logoUrl = "",
             fptKeyword = "HTV9 HD",
             aliases = listOf("HTV9 HD", "HTV9", "HTV 9"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/htv9-hd",
             channelNumber = 11,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 10
         ),
         ChannelItem(
@@ -268,9 +326,32 @@ object DefaultChannels {
             logoUrl = "",
             fptKeyword = "THVL1 HD",
             aliases = listOf("THVL1 HD", "THVL1", "THVL 1", "Vĩnh Long 1"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/thvl1-hd",
             channelNumber = 12,
-            delayMs = 2200L,
+            delayMs = 2000L,
             sortOrder = 11
+        ),
+        ChannelItem(
+            id = "thvl2",
+            name = "THVL2 HD",
+            logoUrl = "",
+            fptKeyword = "THVL2 HD",
+            aliases = listOf("THVL2 HD", "THVL2", "THVL 2", "Vĩnh Long 2"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/thvl2-hd",
+            channelNumber = 13,
+            delayMs = 2000L,
+            sortOrder = 12
+        ),
+        ChannelItem(
+            id = "thvl3",
+            name = "THVL3 HD",
+            logoUrl = "",
+            fptKeyword = "THVL3 HD",
+            aliases = listOf("THVL3 HD", "THVL3", "THVL 3", "Vĩnh Long 3"),
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/thvl3-hd",
+            channelNumber = 14,
+            delayMs = 2000L,
+            sortOrder = 13
         )
     )
 }

@@ -326,6 +326,7 @@ private fun ChannelEditorDialog(
     var logoUrl by remember { mutableStateOf(initial.logoUrl) }
     var fptKeyword by remember { mutableStateOf(initial.fptKeyword) }
     var aliasesText by remember { mutableStateOf(initial.aliases.joinToString(", ")) }
+    var deepLinkUri by remember { mutableStateOf(initial.deepLinkUri) }
     var channelNumber by remember { mutableStateOf(initial.channelNumber.toString()) }
     var delayMs by remember { mutableStateOf(initial.delayMs.toString()) }
 
@@ -372,6 +373,13 @@ private fun ChannelEditorDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+                OutlinedTextField(
+                    value = deepLinkUri,
+                    onValueChange = { deepLinkUri = it },
+                    label = { Text("Deep Link FPT Play (vd: https://fptplay.vn/xem-truyen-hinh/vtv3-hd)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = channelNumber,
@@ -408,6 +416,7 @@ private fun ChannelEditorDialog(
                                     fptKeyword = fptKeyword.trim().ifEmpty { name.trim() },
                                     aliases = aliases,
                                     logoUrl = logoUrl.trim(),
+                                    deepLinkUri = deepLinkUri.trim(),
                                     channelNumber = channelNumber.toIntOrNull() ?: 0,
                                     delayMs = (delayMs.toLongOrNull() ?: 2200L).coerceIn(500L, 6000L)
                                 )
