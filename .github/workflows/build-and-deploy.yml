@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -80,10 +80,23 @@ jobs:
           path: dist/
           retention-days: 90
 
+      - name: Xuất bản 2 file APK lên GitHub Releases (latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest dist/FptTvHelper.apk dist/TiviRemote.apk --clobber
+          else
+            gh release create latest dist/FptTvHelper.apk dist/TiviRemote.apk \
+              --title "Tivi Của Mẹ (Bản mới nhất)" \
+              --notes "Tự động biên dịch từ GitHub Actions (FptTvHelper.apk cho TV TCL & TiviRemote.apk cho Xiaomi Pad 7 / Điện thoại 4G)."
+          fi
+
   deploy-pages:
     name: Xuất bản APK & Web Remote lên GitHub Pages
     needs: build-monorepo-apks
     runs-on: ubuntu-latest
+    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
