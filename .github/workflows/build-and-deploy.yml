@@ -56,9 +56,11 @@ jobs:
         run: |
           if [ -n "$GOOGLE_SERVICES_TV_JSON" ]; then
             echo "$GOOGLE_SERVICES_TV_JSON" > tv-launcher/google-services.json
+            echo "Loaded tv-launcher/google-services.json from GitHub Secret"
           fi
           if [ -n "$GOOGLE_SERVICES_REMOTE_JSON" ]; then
             echo "$GOOGLE_SERVICES_REMOTE_JSON" > remote-app/google-services.json
+            echo "Loaded remote-app/google-services.json from GitHub Secret"
           fi
 
       - name: Biên dịch :tv-launcher và :remote-app
@@ -105,6 +107,11 @@ jobs:
         with:
           path: 'web-remote'
 
-      - name: Triển khai lên GitHub Pages
+      - name: Triển khai lên GitHub Pages (Lần 1)
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Thử lại triển khai GitHub Pages nếu lần 1 lỗi tạm thời
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
