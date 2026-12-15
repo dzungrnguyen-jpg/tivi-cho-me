@@ -11,7 +11,7 @@ set "TV_IP=%~1"
 set "APK_PATH=%~2"
 
 if "%TV_IP%"=="" (
-    set /p TV_IP=Nhap dia chi IP cua TV TCL (vi du 192.168.1.55): 
+    set /p "TV_IP=Nhap dia chi IP cua TV TCL, vi du 192.168.100.159: "
 )
 
 if "%TV_IP%"=="" (
