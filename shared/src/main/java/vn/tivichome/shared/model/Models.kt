@@ -36,7 +36,16 @@ data class ChannelItem(
      * Ưu tiên deepLinkUri người dùng cấu hình; nếu trống sẽ tự ánh xạ theo bảng kênh chuẩn Việt Nam.
      */
     fun resolvedDeepLinkUri(): String {
-        if (deepLinkUri.isNotBlank()) return deepLinkUri.trim()
+        val raw = deepLinkUri.trim()
+        if (raw.isNotBlank()) {
+            // Tự động chuẩn hóa nếu Firebase từng lưu slug cũ chưa khớp trên fptplay.vn
+            val normalized = raw
+                .replace("/xem-truyen-hinh/thvl1-hd", "/xem-truyen-hinh/thvl1")
+                .replace("/xem-truyen-hinh/thvl2-hd", "/xem-truyen-hinh/vinh-long-2")
+                .replace("/xem-truyen-hinh/thvl3-hd", "/xem-truyen-hinh/vinh-long-3")
+                .replace("/xem-truyen-hinh/vtv-can-tho", "/xem-truyen-hinh/vtv6-hd")
+            return normalized
+        }
         val key = (id.ifBlank { fptKeyword.ifBlank { name } }).trim().lowercase()
         val slug = DefaultChannels.KNOWN_SLUGS[key]
             ?: DefaultChannels.KNOWN_SLUGS[name.trim().lowercase()]
@@ -175,9 +184,9 @@ object DefaultChannels {
         "vtv4 hd" to "vtv4-hd",
         "vtv5" to "vtv5-hd",
         "vtv5 hd" to "vtv5-hd",
-        "vtv6" to "vtv-can-tho",
-        "vtv6 hd" to "vtv-can-tho",
-        "vtv cần thơ" to "vtv-can-tho",
+        "vtv6" to "vtv6-hd",
+        "vtv6 hd" to "vtv6-hd",
+        "vtv cần thơ" to "vtv6-hd",
         "vtv7" to "vtv7-hd",
         "vtv7 hd" to "vtv7-hd",
         "vtv8" to "vtv8-hd",
@@ -188,14 +197,18 @@ object DefaultChannels {
         "htv7 hd" to "htv7-hd",
         "htv9" to "htv9-hd",
         "htv9 hd" to "htv9-hd",
-        "thvl1" to "thvl1-hd",
-        "thvl1 hd" to "thvl1-hd",
-        "thvl2" to "thvl2-hd",
-        "thvl2 hd" to "thvl2-hd",
-        "thvl3" to "thvl3-hd",
-        "thvl3 hd" to "thvl3-hd",
-        "thvl4" to "thvl4-hd",
-        "thvl4 hd" to "thvl4-hd"
+        "thvl1" to "thvl1",
+        "thvl1 hd" to "thvl1",
+        "vĩnh long 1" to "thvl1",
+        "vĩnh long 1 hd" to "thvl1",
+        "thvl2" to "vinh-long-2",
+        "thvl2 hd" to "vinh-long-2",
+        "vĩnh long 2" to "vinh-long-2",
+        "vĩnh long 2 hd" to "vinh-long-2",
+        "thvl3" to "vinh-long-3",
+        "thvl3 hd" to "vinh-long-3",
+        "vĩnh long 3" to "vinh-long-3",
+        "vĩnh long 3 hd" to "vinh-long-3"
     )
 
     val ITEMS: List<ChannelItem> = listOf(
@@ -260,7 +273,7 @@ object DefaultChannels {
             logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/VTV_C%E1%BA%A7n_Th%C6%A1_logo_2022.svg/512px-VTV_C%E1%BA%A7n_Th%C6%A1_logo_2022.svg.png",
             fptKeyword = "VTV Cần Thơ",
             aliases = listOf("VTV Cần Thơ", "VTV6", "VTV6 HD"),
-            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv-can-tho",
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv6-hd",
             channelNumber = 6,
             delayMs = 2000L,
             sortOrder = 5
@@ -326,7 +339,7 @@ object DefaultChannels {
             logoUrl = "",
             fptKeyword = "THVL1 HD",
             aliases = listOf("THVL1 HD", "THVL1", "THVL 1", "Vĩnh Long 1"),
-            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/thvl1-hd",
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/thvl1",
             channelNumber = 12,
             delayMs = 2000L,
             sortOrder = 11
@@ -337,7 +350,7 @@ object DefaultChannels {
             logoUrl = "",
             fptKeyword = "THVL2 HD",
             aliases = listOf("THVL2 HD", "THVL2", "THVL 2", "Vĩnh Long 2"),
-            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/thvl2-hd",
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vinh-long-2",
             channelNumber = 13,
             delayMs = 2000L,
             sortOrder = 12
@@ -348,7 +361,7 @@ object DefaultChannels {
             logoUrl = "",
             fptKeyword = "THVL3 HD",
             aliases = listOf("THVL3 HD", "THVL3", "THVL 3", "Vĩnh Long 3"),
-            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/thvl3-hd",
+            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vinh-long-3",
             channelNumber = 14,
             delayMs = 2000L,
             sortOrder = 13
