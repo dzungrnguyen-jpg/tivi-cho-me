@@ -3,9 +3,12 @@ package vn.tivichome.helper
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -37,20 +41,38 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import vn.tivichome.shared.model.ChannelItem
+import vn.tivichome.shared.model.DefaultChannels
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TvSettingsDialog(
     uiState: TvHomeUiState,
     onDismiss: () -> Unit,
     onSaveRoom: (roomId: String, firebaseUrl: String) -> Unit,
     onUpdateWallpaperUrl: (String) -> Unit,
+    onResetFamilyWallpaper: () -> Unit,
     onPickLocalWallpaper: () -> Unit,
+    onMoveChannelUp: (Int) -> Unit,
+    onMoveChannelDown: (Int) -> Unit,
+    onMoveChannelTop: (Int) -> Unit,
+    onDeleteChannel: (String) -> Unit,
+    onAddChannel: (ChannelItem) -> Unit,
     onToggleAppHidden: (String) -> Unit
 ) {
     val context = LocalContext.current
     var roomIdInput by remember { mutableStateOf(uiState.roomId) }
     var firebaseUrlInput by remember { mutableStateOf(uiState.firebaseUrlOverride) }
     var wallpaperUrlInput by remember { mutableStateOf(uiState.config.wallpaperUrl) }
+    var customChannelName by remember { mutableStateOf("") }
+    var customChannelSlug by remember { mutableStateOf("") }
+
+    val existingIds = remember(uiState.config.channels) {
+        uiState.config.channels.map { it.id.lowercase() }.toSet()
+    }
+    val availablePresets = remember(existingIds) {
+        DefaultChannels.ITEMS.filter { it.id.lowercase() !in existingIds }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -58,8 +80,8 @@ fun TvSettingsDialog(
     ) {
         Surface(
             modifier = Modifier
-                .fillMaxWidth(0.78f)
-                .heightIn(max = 580.dp),
+                .fillMaxWidth(0.84f)
+                .heightIn(max = 620.dp),
             shape = RoundedCornerShape(20.dp),
             color = Color(0xFF131C2E),
             tonalElevation = 12.dp
@@ -80,13 +102,195 @@ fun TvSettingsDialog(
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        OutlinedButton(onClick = onDismiss) {
-                            Text("Đóng", color = Color.White)
+                        Button(
+                            onClick = onDismiss,
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F))
+                        ) {
+                            Text("Đóng", color = Color.White, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
-                // 1. Trạng thái 3 quyền hệ thống
+                // 1. QUẢN LÝ & SẮP XẾP KÊNH TV (Đưa lên đầu / Lên / Xuống / Xóa / Thêm)
+                item {
+                    Text(
+                        text = "1. Sắp xếp, Xóa & Thêm kênh TV (${uiState.config.channels.size} kênh)",
+                        color = Color(0xFFFFD54F),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    )
+                }
+
+                itemsIndexed(uiState.config.channels, key = { _, ch -> ch.id.ifBlank { ch.name } }) { index, ch ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFF1D2940), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "${index + 1}. ${ch.name}",
+                            color = Color.White,
+                            fontSize = 17.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        OutlinedButton(
+                            enabled = index > 0,
+                            onClick = { onMoveChannelTop(index) }
+                        ) {
+                            Text("Lên đầu", color = Color.White, fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            enabled = index > 0,
+                            onClick = { onMoveChannelUp(index) }
+                        ) {
+                            Text("↑ Lên", color = Color.White, fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            enabled = index < uiState.config.channels.lastIndex,
+                            onClick = { onMoveChannelDown(index) }
+                        ) {
+                            Text("↓ Xuống", color = Color.White, fontSize = 12.sp)
+                        }
+                        Button(
+                            onClick = { onDeleteChannel(ch.id) },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828))
+                        ) {
+                            Text("Xóa", color = Color.White, fontSize = 12.sp)
+                        }
+                    }
+                }
+
+                // Thêm nhanh kênh có sẵn (nếu đã xóa bớt hoặc muốn thêm THVL2/THVL3...)
+                if (availablePresets.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "Thêm nhanh kênh FPT Play có sẵn:",
+                            color = Color(0xFF90CAF9),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 15.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            availablePresets.forEach { preset ->
+                                OutlinedButton(
+                                    onClick = { onAddChannel(preset) },
+                                    border = BorderStroke(1.dp, Color(0xFF4FC3F7))
+                                ) {
+                                    Text("+ ${preset.name}", color = Color.White, fontSize = 13.sp)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Tự thêm 1 kênh bất kỳ khác
+                item {
+                    Surface(
+                        color = Color(0xFF1A253A),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = "Hoặc tự thêm kênh mới bất kỳ:",
+                                color = Color(0xFF90CAF9),
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedTextField(
+                                    value = customChannelName,
+                                    onValueChange = { customChannelName = it },
+                                    label = { Text("Tên kênh (vd: THVL4 HD)") },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                OutlinedTextField(
+                                    value = customChannelSlug,
+                                    onValueChange = { customChannelSlug = it },
+                                    label = { Text("Slug FPT Play (vd: vinh-long-4)") },
+                                    singleLine = true,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                            Button(
+                                enabled = customChannelName.isNotBlank(),
+                                onClick = {
+                                    val cleanName = customChannelName.trim()
+                                    val slug = customChannelSlug.trim().trimStart('/')
+                                    val deepLink = when {
+                                        slug.startsWith("http") -> slug
+                                        slug.isNotBlank() -> "https://fptplay.vn/xem-truyen-hinh/$slug"
+                                        else -> ""
+                                    }
+                                    onAddChannel(
+                                        ChannelItem(
+                                            id = cleanName.lowercase().replace(Regex("[^a-z0-9]"), ""),
+                                            name = cleanName,
+                                            fptKeyword = cleanName,
+                                            aliases = listOf(cleanName),
+                                            deepLinkUri = deepLink
+                                        )
+                                    )
+                                    customChannelName = ""
+                                    customChannelSlug = ""
+                                }
+                            ) {
+                                Text("+ Thêm kênh này")
+                            }
+                        }
+                    }
+                }
+
+                item { HorizontalDivider(color = Color(0x33FFFFFF)) }
+
+                // 2. Hình nền TV
+                item {
+                    Text(
+                        text = "2. Hình nền TV",
+                        color = Color(0xFF90CAF9),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = onResetFamilyWallpaper,
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                        ) {
+                            Text("Dùng ảnh gia đình mặc định")
+                        }
+                        OutlinedButton(onClick = onPickLocalWallpaper) {
+                            Text("Chọn ảnh trong máy TV", color = Color.White)
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = wallpaperUrlInput,
+                        onValueChange = { wallpaperUrlInput = it },
+                        label = { Text("Hoặc dán URL hình nền (https://...)") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    OutlinedButton(onClick = { onUpdateWallpaperUrl(wallpaperUrlInput) }) {
+                        Text("Áp dụng URL hình nền", color = Color.White)
+                    }
+                }
+
+                item { HorizontalDivider(color = Color(0x33FFFFFF)) }
+
+                // 3. Kết nối Room ID & Trạng thái quyền ADB
                 item {
                     Surface(
                         color = Color(0xFF1D2940),
@@ -98,7 +302,7 @@ fun TvSettingsDialog(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "Kiểm tra sức khỏe quyền hệ thống (ADB)",
+                                text = "3. Sức khỏe quyền hệ thống (ADB)",
                                 color = Color(0xFFFFD54F),
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
@@ -130,10 +334,9 @@ fun TvSettingsDialog(
                     }
                 }
 
-                // 2. Ghép nối Room ID & Firebase URL
                 item {
                     Text(
-                        text = "Kết nối Firebase (Ghép nối với Tablet / Điện thoại 4G)",
+                        text = "4. Ghép nối Firebase (Room ID)",
                         color = Color(0xFF90CAF9),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
@@ -150,7 +353,7 @@ fun TvSettingsDialog(
                     OutlinedTextField(
                         value = firebaseUrlInput,
                         onValueChange = { firebaseUrlInput = it },
-                        label = { Text("Firebase Database URL (để trống nếu dùng google-services.json)") },
+                        label = { Text("Firebase Database URL (để trống nếu dùng bản nhúng sẵn)") },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -165,39 +368,10 @@ fun TvSettingsDialog(
 
                 item { HorizontalDivider(color = Color(0x33FFFFFF)) }
 
-                // 3. Hình nền TV
+                // 5. Hiện / Ẩn ứng dụng ở Hàng 2
                 item {
                     Text(
-                        text = "Hình nền TV",
-                        color = Color(0xFF90CAF9),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedTextField(
-                        value = wallpaperUrlInput,
-                        onValueChange = { wallpaperUrlInput = it },
-                        label = { Text("URL hình nền (https://...)") },
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(onClick = { onUpdateWallpaperUrl(wallpaperUrlInput) }) {
-                            Text("Áp dụng URL hình nền")
-                        }
-                        OutlinedButton(onClick = onPickLocalWallpaper) {
-                            Text("Chọn ảnh trong máy TV", color = Color.White)
-                        }
-                    }
-                }
-
-                item { HorizontalDivider(color = Color(0x33FFFFFF)) }
-
-                // 4. Hiện / Ẩn ứng dụng ở Hàng 2
-                item {
-                    Text(
-                        text = "Hiện / Ẩn ứng dụng ở hàng dưới cùng",
+                        text = "5. Hiện / Ẩn ứng dụng ở hàng dưới cùng",
                         color = Color(0xFF90CAF9),
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp

@@ -60,8 +60,26 @@ class MainActivity : ComponentActivity() {
                         onUpdateWallpaperUrl = { url ->
                             viewModel.updateRemoteWallpaperUrl(url)
                         },
+                        onResetFamilyWallpaper = {
+                            viewModel.resetToFamilyWallpaper()
+                        },
                         onPickLocalWallpaper = {
                             pickWallpaperLauncher.launch(arrayOf("image/*"))
+                        },
+                        onMoveChannelUp = { idx ->
+                            viewModel.moveChannel(idx, idx - 1)
+                        },
+                        onMoveChannelDown = { idx ->
+                            viewModel.moveChannel(idx, idx + 1)
+                        },
+                        onMoveChannelTop = { idx ->
+                            viewModel.moveChannelToTop(idx)
+                        },
+                        onDeleteChannel = { id ->
+                            viewModel.deleteChannel(id)
+                        },
+                        onAddChannel = { ch ->
+                            viewModel.addChannel(ch)
                         },
                         onToggleAppHidden = { pkg ->
                             viewModel.toggleAppVisibility(pkg)

@@ -20,21 +20,20 @@ import vn.tivichome.shared.calendar.LunarDateInfo
 import vn.tivichome.shared.calendar.VietnameseLunarCalendar
 import vn.tivichome.shared.firebase.FirebaseTvRepository
 import vn.tivichome.shared.model.ChannelItem
+import vn.tivichome.shared.model.DefaultChannels
 import vn.tivichome.shared.model.LauncherConfig
 import vn.tivichome.shared.model.PermissionHealth
 import vn.tivichome.shared.model.TvState
 import vn.tivichome.shared.prefs.RoomPrefs
-import vn.tivichome.shared.weather.WeatherRepository
-import vn.tivichome.shared.weather.WeatherSnapshot
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 
 data class TvHomeUiState(
     val timeText: String = "00:00",
     val solarDateText: String = "",
     val lunarInfo: LunarDateInfo = VietnameseLunarCalendar.getLunarInfo(),
-    val weather: WeatherSnapshot? = null,
     val config: LauncherConfig = LauncherConfig(),
     val localWallpaperUri: String = "",
     val tvState: TvState = TvState(),
@@ -45,8 +44,18 @@ data class TvHomeUiState(
     val firebaseUrlOverride: String = "",
     val installedApps: List<InstalledTvApp> = emptyList()
 ) {
-    val effectiveWallpaperModel: String
-        get() = localWallpaperUri.ifBlank { config.wallpaperUrl }
+    /**
+     * Ưu tiên ảnh nội bộ người dùng chọn; nếu không có hoặc đang là link Unsplash cũ thì dùng ảnh gia đình tích hợp sẵn.
+     */
+    val effectiveWallpaperModel: Any
+        get() {
+            if (localWallpaperUri.isNotBlank()) return localWallpaperUri
+            val remoteUrl = config.wallpaperUrl.trim()
+            if (remoteUrl.isBlank() || remoteUrl == DefaultChannels.LEGACY_DEFAULT_WALLPAPER_URL) {
+                return R.drawable.bg_family_tet
+            }
+            return remoteUrl
+        }
 
     val visibleApps: List<InstalledTvApp>
         get() = installedApps.filter { it.packageName !in config.hiddenAppPackages }
@@ -56,7 +65,6 @@ class TvLauncherViewModel(application: Application) : AndroidViewModel(applicati
 
     private val appContext = application.applicationContext
     private val firebaseRepo = FirebaseTvRepository(appContext)
-    private val weatherRepo = WeatherRepository()
 
     private val _uiState = MutableStateFlow(
         TvHomeUiState(
@@ -70,15 +78,12 @@ class TvLauncherViewModel(application: Application) : AndroidViewModel(applicati
     private var configJob: Job? = null
     private var stateJob: Job? = null
     private var connJob: Job? = null
-    private var lastWeatherLat: Double = Double.NaN
-    private var lastWeatherLon: Double = Double.NaN
 
     init {
         startClockLoop()
         startSystemHealthLoop()
         loadInstalledApps()
         bindFirebase()
-        refreshWeather(force = true)
     }
 
     private fun startClockLoop() {
@@ -143,29 +148,27 @@ class TvLauncherViewModel(application: Application) : AndroidViewModel(applicati
 
         configJob = viewModelScope.launch {
             firebaseRepo.observeConfig(roomId).collectLatest { cfg ->
-                _uiState.update { it.copy(config = cfg) }
-                if (cfg.latitude != lastWeatherLat || cfg.longitude != lastWeatherLon) {
-                    refreshWeather(force = true)
+                // Tự động chuẩn hóa tên "VTV Cần Thơ" cũ thành "VTV6 HD"
+                val normalizedChannels = cfg.channels.map { ch ->
+                    if (ch.id.equals("vtv6", ignoreCase = true) ||
+                        ch.name.equals("VTV Cần Thơ", ignoreCase = true)
+                    ) {
+                        ch.copy(
+                            name = "VTV6 HD",
+                            fptKeyword = "VTV6 HD",
+                            deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv6-hd"
+                        )
+                    } else {
+                        ch
+                    }
                 }
+                _uiState.update { it.copy(config = cfg.copy(channels = normalizedChannels)) }
             }
         }
 
         stateJob = viewModelScope.launch {
             firebaseRepo.observeTvState(roomId).collectLatest { state ->
                 _uiState.update { it.copy(tvState = state) }
-            }
-        }
-    }
-
-    fun refreshWeather(force: Boolean = false) {
-        viewModelScope.launch {
-            val cfg = _uiState.value.config
-            if (!force && _uiState.value.weather != null) return@launch
-            lastWeatherLat = cfg.latitude
-            lastWeatherLon = cfg.longitude
-            val snapshot = weatherRepo.fetchWeather(cfg.latitude, cfg.longitude)
-            if (snapshot != null) {
-                _uiState.update { it.copy(weather = snapshot) }
             }
         }
     }
@@ -178,6 +181,40 @@ class TvLauncherViewModel(application: Application) : AndroidViewModel(applicati
         FptPlayInspector.launchAppByPackage(appContext, app.packageName)
     }
 
+    fun moveChannel(fromIndex: Int, toIndex: Int) {
+        val list = _uiState.value.config.channels.toMutableList()
+        if (fromIndex !in list.indices || toIndex !in list.indices || fromIndex == toIndex) return
+        val item = list.removeAt(fromIndex)
+        list.add(toIndex, item)
+        saveUpdatedChannels(list)
+    }
+
+    fun moveChannelToTop(index: Int) {
+        if (index > 0) moveChannel(index, 0)
+    }
+
+    fun deleteChannel(channelId: String) {
+        val list = _uiState.value.config.channels.filterNot { it.id == channelId }
+        saveUpdatedChannels(list)
+    }
+
+    fun addChannel(channel: ChannelItem) {
+        val list = _uiState.value.config.channels.toMutableList()
+        val safeId = channel.id.ifBlank { UUID.randomUUID().toString().take(8) }
+        if (list.any { it.id.equals(safeId, ignoreCase = true) }) return
+        list.add(channel.copy(id = safeId, sortOrder = list.size))
+        saveUpdatedChannels(list)
+    }
+
+    private fun saveUpdatedChannels(channels: List<ChannelItem>) {
+        val ordered = channels.mapIndexed { idx, ch -> ch.copy(sortOrder = idx) }
+        val updatedConfig = _uiState.value.config.copy(channels = ordered)
+        _uiState.update { it.copy(config = updatedConfig) }
+        viewModelScope.launch {
+            firebaseRepo.saveChannels(_uiState.value.roomId, ordered)
+        }
+    }
+
     fun updateRoomSettings(newRoomId: String, newFirebaseUrl: String) {
         RoomPrefs.setRoomId(appContext, newRoomId)
         RoomPrefs.setFirebaseUrl(appContext, newFirebaseUrl)
@@ -188,6 +225,14 @@ class TvLauncherViewModel(application: Application) : AndroidViewModel(applicati
     fun setLocalWallpaper(uriString: String) {
         RoomPrefs.setLocalWallpaperUri(appContext, uriString)
         _uiState.update { it.copy(localWallpaperUri = uriString) }
+    }
+
+    fun resetToFamilyWallpaper() {
+        RoomPrefs.setLocalWallpaperUri(appContext, "")
+        _uiState.update { it.copy(localWallpaperUri = "") }
+        viewModelScope.launch {
+            firebaseRepo.updateWallpaperUrl(_uiState.value.roomId, "")
+        }
     }
 
     fun updateRemoteWallpaperUrl(url: String) {

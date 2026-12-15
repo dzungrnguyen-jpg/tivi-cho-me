@@ -170,8 +170,10 @@ data class LauncherConfig(
 }
 
 object DefaultChannels {
-    const val DEFAULT_WALLPAPER_URL =
+    const val LEGACY_DEFAULT_WALLPAPER_URL =
         "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80"
+
+    const val DEFAULT_WALLPAPER_URL = ""
 
     val KNOWN_SLUGS: Map<String, String> = mapOf(
         "vtv1" to "vtv1-hd",
@@ -269,10 +271,10 @@ object DefaultChannels {
         ),
         ChannelItem(
             id = "vtv6",
-            name = "VTV Cần Thơ",
-            logoUrl = "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/VTV_C%E1%BA%A7n_Th%C6%A1_logo_2022.svg/512px-VTV_C%E1%BA%A7n_Th%C6%A1_logo_2022.svg.png",
-            fptKeyword = "VTV Cần Thơ",
-            aliases = listOf("VTV Cần Thơ", "VTV6", "VTV6 HD"),
+            name = "VTV6 HD",
+            logoUrl = "",
+            fptKeyword = "VTV6 HD",
+            aliases = listOf("VTV6 HD", "VTV6", "VTV Cần Thơ"),
             deepLinkUri = "https://fptplay.vn/xem-truyen-hinh/vtv6-hd",
             channelNumber = 6,
             delayMs = 2000L,

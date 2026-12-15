@@ -1,8 +1,11 @@
 package vn.tivichome.remote
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,9 +45,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import vn.tivichome.shared.model.ChannelItem
+import vn.tivichome.shared.model.DefaultChannels
 import vn.tivichome.shared.model.LauncherConfig
 import java.util.UUID
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AdminConfigDialog(
     uiState: RemoteUiState,
@@ -254,6 +259,18 @@ fun AdminConfigDialog(
                                 fontSize = 12.sp
                             )
                         }
+                        OutlinedButton(
+                            enabled = index > 0,
+                            onClick = {
+                                if (index > 0) {
+                                    val item = channelList.removeAt(index)
+                                    channelList.add(0, item)
+                                    onSaveChannels(channelList.toList())
+                                }
+                            }
+                        ) {
+                            Text("Đầu", color = Color.White, fontSize = 11.sp)
+                        }
                         IconButton(
                             enabled = index > 0,
                             onClick = {
@@ -289,6 +306,37 @@ fun AdminConfigDialog(
                             onSaveChannels(channelList.toList())
                         }) {
                             Icon(Icons.Default.Delete, contentDescription = "Xóa", tint = Color(0xFFEF5350))
+                        }
+                    }
+                }
+
+                // Thêm nhanh các kênh FPT Play có sẵn (vd: THVL2 HD, THVL3 HD...)
+                item {
+                    val existing = channelList.map { it.id.lowercase() }.toSet()
+                    val presets = DefaultChannels.ITEMS.filter { it.id.lowercase() !in existing }
+                    if (presets.isNotEmpty()) {
+                        Text(
+                            text = "Thêm nhanh kênh có sẵn:",
+                            color = Color(0xFF90CAF9),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 14.sp
+                        )
+                        Spacer(Modifier.height(6.dp))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            presets.forEach { preset ->
+                                OutlinedButton(
+                                    onClick = {
+                                        channelList.add(preset.copy(sortOrder = channelList.size))
+                                        onSaveChannels(channelList.toList())
+                                    },
+                                    border = BorderStroke(1.dp, Color(0xFF4FC3F7))
+                                ) {
+                                    Text("+ ${preset.name}", color = Color.White, fontSize = 12.sp)
+                                }
+                            }
                         }
                     }
                 }

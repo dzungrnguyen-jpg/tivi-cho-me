@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Wifi
@@ -65,8 +63,9 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import vn.tivichome.shared.model.ChannelItem
-import vn.tivichome.shared.weather.WeatherRepository
-import vn.tivichome.shared.weather.WeatherSnapshot
+
+private val FOCUS_RED = Color(0xFFD32F2F)
+private val FOCUS_RED_BORDER = Color(0xFFFFFFFF)
 
 private val textShadow = Shadow(
     color = Color(0xCC000000),
@@ -84,7 +83,7 @@ fun TvHomeScreen(
     val context = LocalContext.current
 
     Box(modifier = Modifier.fillMaxSize().background(Color(0xFF0B1320))) {
-        // 1. Hình nền toàn màn hình (Coil có cache offline)
+        // 1. Hình nền gia đình 16:9 toàn màn hình (hoặc ảnh người dùng chọn)
         SubcomposeAsyncImage(
             model = ImageRequest.Builder(context)
                 .data(uiState.effectiveWallpaperModel)
@@ -97,16 +96,16 @@ fun TvHomeScreen(
             modifier = Modifier.fillMaxSize()
         )
 
-        // Lớp phủ gradient nhẹ phía trên và dưới giúp chữ trắng & nút nổi bật rõ nét
+        // Lớp phủ gradient nhẹ ở cạnh dưới để 2 hàng nút nổi bật rõ nét mà không che mặt gia đình
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0.0f to Color(0x88000000),
-                        0.32f to Color(0x22000000),
-                        0.62f to Color(0x22000000),
-                        1.0f to Color(0xB8000000)
+                        0.0f to Color(0x55000000),
+                        0.28f to Color(0x00000000),
+                        0.66f to Color(0x11000000),
+                        1.0f to Color(0xC0000000)
                     )
                 )
         )
@@ -114,22 +113,16 @@ fun TvHomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 36.dp, vertical = 26.dp),
+                .padding(horizontal = 36.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            // === HÀNG TRÊN: Góc trái (Đồng hồ + Lịch Âm + Tết + Thời tiết) | Góc phải (Wi-Fi + Firebase + Cài đặt) ===
+            // === HÀNG TRÊN: Góc trái (Đồng hồ + Dương lịch + Âm lịch + Đếm ngược Tết) | Góc phải (Wi-Fi + Firebase + Cài đặt) ===
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.Top
             ) {
-                Row(
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(28.dp)
-                ) {
-                    ClockAndCalendarBlock(uiState = uiState)
-                    WeatherWidgetBlock(weather = uiState.weather)
-                }
+                ClockAndCalendarBlock(uiState = uiState)
 
                 TopRightStatusBlock(
                     uiState = uiState,
@@ -142,11 +135,11 @@ fun TvHomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Hàng 1: Kênh TV FPT Play dạng viên thuốc bo tròn nền trắng/sáng
+                // Hàng 1: Kênh TV FPT Play dạng viên thuốc bo tròn — tô ĐỎ rực rỡ khi di chuyển remote tới
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                 ) {
                     items(uiState.config.channels, key = { it.id.ifBlank { it.name } }) { channel ->
                         ChannelPillCard(
@@ -157,11 +150,11 @@ fun TvHomeScreen(
                     }
                 }
 
-                // Hàng 2: Ứng dụng đã cài trên TV
+                // Hàng 2: Ứng dụng đã cài trên TV — tô ĐỎ rực rỡ khi di chuyển remote tới
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
                 ) {
                     items(uiState.visibleApps, key = { it.packageName }) { app ->
                         AppPillCard(
@@ -177,12 +170,12 @@ fun TvHomeScreen(
 
 @Composable
 private fun ClockAndCalendarBlock(uiState: TvHomeUiState) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(
             text = uiState.timeText,
             style = TextStyle(
                 color = Color.White,
-                fontSize = 74.sp,
+                fontSize = 76.sp,
                 fontWeight = FontWeight.Light,
                 letterSpacing = 2.sp,
                 shadow = textShadow
@@ -192,7 +185,7 @@ private fun ClockAndCalendarBlock(uiState: TvHomeUiState) {
             text = uiState.solarDateText,
             style = TextStyle(
                 color = Color.White,
-                fontSize = 20.sp,
+                fontSize = 21.sp,
                 fontWeight = FontWeight.SemiBold,
                 shadow = textShadow
             )
@@ -201,7 +194,7 @@ private fun ClockAndCalendarBlock(uiState: TvHomeUiState) {
             text = uiState.lunarInfo.formattedLunarLine,
             style = TextStyle(
                 color = Color(0xFFF5F5F5),
-                fontSize = 17.sp,
+                fontSize = 18.sp,
                 fontWeight = FontWeight.Medium,
                 shadow = textShadow
             )
@@ -210,79 +203,11 @@ private fun ClockAndCalendarBlock(uiState: TvHomeUiState) {
             text = uiState.lunarInfo.formattedTetLine,
             style = TextStyle(
                 color = Color(0xFFFFE082),
-                fontSize = 16.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.SemiBold,
                 shadow = textShadow
             )
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            modifier = Modifier.padding(top = 2.dp)
-        ) {
-            Text(
-                text = uiState.config.locationName,
-                style = TextStyle(
-                    color = Color.White,
-                    fontSize = 19.sp,
-                    fontWeight = FontWeight.Bold,
-                    shadow = textShadow
-                )
-            )
-            Icon(
-                imageVector = Icons.Default.LocationOn,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun WeatherWidgetBlock(weather: WeatherSnapshot?) {
-    if (weather == null) return
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.padding(top = 8.dp)
-    ) {
-        Text(
-            text = WeatherRepository.weatherEmoji(weather.weatherCode),
-            fontSize = 36.sp
-        )
-        Text(
-            text = "${weather.currentTemp}°C",
-            style = TextStyle(
-                color = Color.White,
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Medium,
-                shadow = textShadow
-            )
-        )
-        Text(
-            text = "${weather.todayMax}° / ${weather.todayMin}°",
-            style = TextStyle(
-                color = Color(0xFFE0E0E0),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                shadow = textShadow
-            )
-        )
-        Spacer(modifier = Modifier.height(2.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            weather.forecast4Days.forEach { day ->
-                Text(
-                    text = "${day.dayLabel} ${day.maxTemp}°",
-                    style = TextStyle(
-                        color = Color.White,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        shadow = textShadow
-                    )
-                )
-            }
-        }
     }
 }
 
@@ -293,7 +218,7 @@ private fun TopRightStatusBlock(
 ) {
     var settingsFocused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (settingsFocused) 1.15f else 1f,
+        targetValue = if (settingsFocused) 1.20f else 1f,
         animationSpec = spring(),
         label = "settingsScale"
     )
@@ -306,12 +231,11 @@ private fun TopRightStatusBlock(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Wi-Fi status pill
             Box(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(Color(0x66000000)),
+                    .background(Color(0x77000000)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -322,12 +246,11 @@ private fun TopRightStatusBlock(
                 )
             }
 
-            // Firebase status pill
             Box(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(Color(0x66000000)),
+                    .background(Color(0x77000000)),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -338,16 +261,16 @@ private fun TopRightStatusBlock(
                 )
             }
 
-            // Nút Cài đặt (hỗ trợ D-Pad focus)
+            // Nút Cài đặt: chuyển ĐỎ rực rỡ + viền trắng dày khi di chuyển remote tới
             Box(
                 modifier = Modifier
                     .scale(scale)
-                    .size(48.dp)
+                    .size(50.dp)
                     .clip(CircleShape)
-                    .background(if (settingsFocused) Color.White else Color(0x88000000))
+                    .background(if (settingsFocused) FOCUS_RED else Color(0x99000000))
                     .border(
-                        width = if (settingsFocused) 3.dp else 1.dp,
-                        color = if (settingsFocused) Color(0xFFFFD54F) else Color(0x55FFFFFF),
+                        width = if (settingsFocused) 4.dp else 1.5.dp,
+                        color = if (settingsFocused) FOCUS_RED_BORDER else Color(0x66FFFFFF),
                         shape = CircleShape
                     )
                     .onFocusChanged { settingsFocused = it.isFocused }
@@ -358,8 +281,8 @@ private fun TopRightStatusBlock(
                 Icon(
                     imageVector = Icons.Default.Settings,
                     contentDescription = "Cài đặt",
-                    tint = if (settingsFocused) Color(0xFF102030) else Color.White,
-                    modifier = Modifier.size(26.dp)
+                    tint = Color.White,
+                    modifier = Modifier.size(28.dp)
                 )
             }
         }
@@ -368,7 +291,7 @@ private fun TopRightStatusBlock(
             text = uiState.config.familyTitle,
             style = TextStyle(
                 color = Color.White,
-                fontSize = 18.sp,
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 shadow = textShadow
             )
@@ -382,7 +305,6 @@ private fun TopRightStatusBlock(
             )
         )
 
-        // Cảnh báo trực quan trên TV nếu thiếu 1 trong 3 quyền ADB
         if (!uiState.permissionHealth.allHealthy()) {
             Surface(
                 color = Color(0xDDC62828),
@@ -420,27 +342,26 @@ private fun ChannelPillCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.10f else 1.0f,
+        targetValue = if (focused) 1.14f else 1.0f,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f),
         label = "channelScale"
     )
-    val context = LocalContext.current
 
     Surface(
         modifier = Modifier
             .scale(scale)
-            .width(126.dp)
-            .height(66.dp)
+            .width(136.dp)
+            .height(68.dp)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .clickable { onClick() },
         shape = RoundedCornerShape(50),
-        color = Color(0xF5FFFFFF),
-        shadowElevation = if (focused) 14.dp else 4.dp,
+        color = if (focused) FOCUS_RED else Color(0xF5FFFFFF),
+        shadowElevation = if (focused) 18.dp else 4.dp,
         border = when {
-            focused -> BorderStroke(3.5.dp, Color(0xFFFFD54F))
-            isActive -> BorderStroke(2.5.dp, Color(0xFF29B6F6))
-            else -> BorderStroke(1.dp, Color(0x44FFFFFF))
+            focused -> BorderStroke(4.dp, FOCUS_RED_BORDER)
+            isActive -> BorderStroke(3.dp, Color(0xFF29B6F6))
+            else -> BorderStroke(1.dp, Color(0x55FFFFFF))
         }
     ) {
         Box(
@@ -449,40 +370,16 @@ private fun ChannelPillCard(
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center
         ) {
-            if (channel.logoUrl.isNotBlank()) {
-                SubcomposeAsyncImage(
-                    model = ImageRequest.Builder(context)
-                        .data(channel.logoUrl)
-                        .diskCachePolicy(CachePolicy.ENABLED)
-                        .memoryCachePolicy(CachePolicy.ENABLED)
-                        .build(),
-                    contentDescription = channel.name,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize(),
-                    error = {
-                        ChannelTextFallback(channel.name)
-                    },
-                    loading = {
-                        ChannelTextFallback(channel.name)
-                    }
-                )
-            } else {
-                ChannelTextFallback(channel.name)
-            }
+            Text(
+                text = channel.name,
+                color = if (focused) Color.White else Color(0xFF0D47A1),
+                fontSize = if (focused) 21.sp else 19.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
-}
-
-@Composable
-private fun ChannelTextFallback(name: String) {
-    Text(
-        text = name,
-        color = Color(0xFF0D47A1),
-        fontSize = 18.sp,
-        fontWeight = FontWeight.ExtraBold,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
 }
 
 @Composable
@@ -492,7 +389,7 @@ private fun AppPillCard(
 ) {
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.10f else 1.0f,
+        targetValue = if (focused) 1.14f else 1.0f,
         animationSpec = spring(dampingRatio = 0.7f, stiffness = 400f),
         label = "appScale"
     )
@@ -503,17 +400,17 @@ private fun AppPillCard(
     Surface(
         modifier = Modifier
             .scale(scale)
-            .width(142.dp)
-            .height(64.dp)
+            .width(150.dp)
+            .height(66.dp)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .clickable { onClick() },
         shape = RoundedCornerShape(50),
-        color = if (focused) Color(0xF5FFFFFF) else Color(0xCC1E293B),
-        shadowElevation = if (focused) 12.dp else 4.dp,
+        color = if (focused) FOCUS_RED else Color(0xD91E293B),
+        shadowElevation = if (focused) 16.dp else 4.dp,
         border = BorderStroke(
-            width = if (focused) 3.dp else 1.dp,
-            color = if (focused) Color(0xFFFFD54F) else Color(0x44FFFFFF)
+            width = if (focused) 4.dp else 1.dp,
+            color = if (focused) FOCUS_RED_BORDER else Color(0x44FFFFFF)
         )
     ) {
         Row(
@@ -534,9 +431,9 @@ private fun AppPillCard(
             }
             Text(
                 text = app.label,
-                color = if (focused) Color(0xFF0F172A) else Color.White,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                fontSize = if (focused) 16.sp else 15.sp,
+                fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
