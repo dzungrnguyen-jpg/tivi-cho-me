@@ -1,7 +1,21 @@
+# Gradle
 .gradle/
+build/
 **/build/
 local.properties
+
+# Android Studio / IntelliJ
 .idea/
 *.iml
+captures/
+.cxx/
+
+# Secrets & Firebase real config (use google-services.json.example as template)
+google-services.json
+**/google-services.json
+*.jks
+*.keystore
+
+# OS
 .DS_Store
 Thumbs.db

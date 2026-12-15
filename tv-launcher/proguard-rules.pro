@@ -1,0 +1,2 @@
+-keep class vn.tivichome.helper.FptAccessibilityService { *; }
+-keep class vn.tivichome.shared.model.** { *; }

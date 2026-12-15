@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tivi Của Mẹ</string>
+    <string name="accessibility_service_label">Trợ lý Tivi Của Mẹ (FPT Play &amp; Launcher)</string>
+    <string name="accessibility_service_description">Tự động mở kênh truyền hình trên FPT Play, giữ màn hình chính thân thiện cho người lớn tuổi và hỗ trợ điều khiển từ xa qua Firebase.</string>
+</resources>

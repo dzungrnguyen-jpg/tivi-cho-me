@@ -1,4 +1,4 @@
-name: Build TV APK & Deploy Web Remote
+name: Build Monorepo APKs & Deploy Pages
 
 on:
   push:
@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-tv-apk:
-    name: Đóng gói FptTvHelper.apk cho TV TCL
+  build-monorepo-apks:
+    name: Biên dịch FptTvHelper.apk (:tv-launcher) & TiviRemote.apk (:remote-app)
     runs-on: ubuntu-latest
     steps:
       - name: Tải mã nguồn
@@ -49,25 +49,27 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Biên dịch file FptTvHelper.apk
-        working-directory: tv-agent-android
-        run: gradle assembleDebug --no-daemon
+      - name: Biên dịch :tv-launcher và :remote-app
+        run: gradle :tv-launcher:assembleDebug :remote-app:assembleDebug --no-daemon
 
-      - name: Đổi tên file APK dễ nhận biết
-        run: cp tv-agent-android/app/build/outputs/apk/debug/app-debug.apk FptTvHelper.apk
+      - name: Đổi tên file APK xuất bản
+        run: |
+          mkdir -p dist
+          cp tv-launcher/build/outputs/apk/debug/tv-launcher-debug.apk dist/FptTvHelper.apk
+          cp remote-app/build/outputs/apk/debug/remote-app-debug.apk dist/TiviRemote.apk
+          ls -lh dist/
 
-      - name: Tải FptTvHelper.apk lên mục Artifacts
+      - name: Tải 2 file APK lên Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: FptTvHelper-TCL-AndroidTV-APK
-          path: FptTvHelper.apk
+          name: TiviChoMe-Monorepo-APKs
+          path: dist/
           retention-days: 90
 
-  deploy-web-pwa:
-    name: Xuất bản Web App PWA (Tablet Mẹ & Điện thoại 4G)
-    needs: build-tv-apk
+  deploy-pages:
+    name: Xuất bản APK & Web Remote lên GitHub Pages
+    needs: build-monorepo-apks
     runs-on: ubuntu-latest
-    continue-on-error: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -75,10 +77,10 @@ jobs:
       - name: Tải mã nguồn
         uses: actions/checkout@v4
 
-      - name: Ghép file FptTvHelper.apk vào trang Web để tiện tải trực tiếp về TV/Điện thoại
+      - name: Ghép FptTvHelper.apk & TiviRemote.apk vào thư mục web-remote
         uses: actions/download-artifact@v4
         with:
-          name: FptTvHelper-TCL-AndroidTV-APK
+          name: TiviChoMe-Monorepo-APKs
           path: web-remote
 
       - name: Bật & Cấu hình GitHub Pages
