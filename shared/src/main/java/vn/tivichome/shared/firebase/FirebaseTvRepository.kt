@@ -2,6 +2,7 @@ package vn.tivichome.shared.firebase
 
 import android.content.Context
 import com.google.firebase.FirebaseApp
+import com.google.firebase.FirebaseOptions
 import com.google.firebase.database.ChildEventListener
 import com.google.firebase.database.DataSnapshot
 import com.google.firebase.database.DatabaseError
@@ -31,10 +32,25 @@ class FirebaseTvRepository(private val context: Context) {
 
     private fun getDatabaseOrNull(): FirebaseDatabase? {
         return try {
-            if (FirebaseApp.getApps(context).isEmpty()) {
-                FirebaseApp.initializeApp(context)
-            }
             val customUrl = RoomPrefs.getFirebaseUrl(context)
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                val defaultApp = try {
+                    FirebaseApp.initializeApp(context)
+                } catch (_: Exception) {
+                    null
+                }
+                if (defaultApp == null && customUrl.startsWith("https://")) {
+                    val options = FirebaseOptions.Builder()
+                        .setApplicationId("1:000000000000:android:tivichome")
+                        .setApiKey("AIzaSyTiviChoMeRtdbUrlOnly00000000000")
+                        .setDatabaseUrl(customUrl)
+                        .build()
+                    FirebaseApp.initializeApp(context, options)
+                }
+            }
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                return null
+            }
             if (customUrl.startsWith("https://")) {
                 FirebaseDatabase.getInstance(customUrl)
             } else {

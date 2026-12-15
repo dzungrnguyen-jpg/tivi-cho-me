@@ -1,26 +1,35 @@
-# Hướng Dẫn Cài Đặt Hệ Thống "Tivi Của Mẹ" (TCL Android TV + Xiaomi Pad 7 + Samsung 4G)
+# Hướng Dẫn Cài Đặt Chi Tiết Hệ Thống "Tivi Của Mẹ" v2.0
+**(TV TCL Google TV/Android TV + Xiaomi Pad 7 + Điện Thoại 4G/5G)**
 
-Hệ thống gồm **2 phần** hoạt động đồng bộ thời gian thực qua đám mây miễn phí của Google (**Firebase Realtime Database**):
-1. **`FptTvHelper.apk`** cài 1 lần trên **TV TCL**: Chạy ngầm tự khởi động cùng TV, tự mở FPT Play, tắt quảng cáo và chọn đúng 1 trong 7 kênh (`VTV3, VTV1, HTV7, HTV9, THVL1, THVL2, THVL3`).
-2. **Web App PWA (`web-remote`)**:
-   - **Trên Xiaomi Pad 7 của Mẹ**: Giao diện Full màn hình 12 ô cực lớn, lọc chống rung tay, khóa chống bấm đúp 4.5 giây và phát giọng đọc tiếng Việt rõ ràng.
-   - **Trên Điện thoại Samsung của Bạn (4G/5G)**: Xem trạng thái TV đang Bật/Tắt, âm lượng, đọc các chữ đang hiện trên màn hình TV và bấm chuyển kênh / điều khiển phím mũi tên gỡ kẹt từ xa.
+Hệ thống đã được biên dịch tự động sẵn trên **GitHub Actions** — bạn **không cần cài Android Studio**, chỉ cần tải trực tiếp 2 file `.apk` và làm theo 5 bước dưới đây (mất khoảng 10 phút).
 
 ---
 
-## Bước 1: Tạo Kho Dữ Liệu Thời Gian Thực Miễn Phí (Firebase - Mất 3 phút)
+## Link tải trực tiếp 2 file APK (Luôn là bản mới nhất)
 
-1. Mở trình duyệt vào [https://console.firebase.google.com/](https://console.firebase.google.com/) (đăng nhập bằng Gmail của bạn).
-2. Bấm **Create a project** (hoặc **Add project**) -> đặt tên ví dụ `tivi-cua-me` -> tắt Google Analytics cho gọn -> bấm **Create project**.
-3. Ở menu bên trái, chọn **Build** -> **Realtime Database** -> bấm **Create Database**.
-4. Chọn vị trí máy chủ **Singapore (`asia-southeast1`)** (gần Việt Nam nhất, tốc độ phản hồi < 0.2 giây) -> chọn **Start in test mode** -> bấm **Enable**.
-5. Chuyển sang tab **Rules** của Realtime Database, dán quy tắc dưới đây và bấm **Publish** (để hoạt động vĩnh viễn không bị hết hạn 30 ngày của chế độ Test, chỉ ai biết đúng **Mã Phòng Bảo Mật** của bạn mới đọc/ghi được):
+| Thiết bị cài | Tên file APK | Link tải trực tiếp |
+|---|---|---|
+| **TV TCL** (`:tv-launcher`) | `FptTvHelper.apk` | https://dzungrnguyen-jpg.github.io/tivi-cho-me/FptTvHelper.apk |
+| **Xiaomi Pad 7 & Điện thoại 4G/5G** (`:remote-app`) | `TiviRemote.apk` | https://dzungrnguyen-jpg.github.io/tivi-cho-me/TiviRemote.apk |
+
+> Bạn cũng có thể tải cả 2 file trong tab **Actions** trên GitHub -> chọn lần chạy xanh gần nhất -> mục **Artifacts -> `TiviChoMe-Monorepo-APKs`**.
+
+---
+
+## Bước 1: Tạo Firebase Realtime Database Miễn Phí (3 phút)
+*(Nếu bạn đã tạo Firebase ở phiên bản cũ rồi thì dùng lại luôn **Firebase Database URL** cũ — chỉ cần cập nhật thêm mục `"devices"` trong tab **Rules** bên dưới!)*
+
+1. Mở [https://console.firebase.google.com/](https://console.firebase.google.com/) và đăng nhập Gmail.
+2. Bấm **Create a project** -> đặt tên ví dụ `tivi-cua-me` -> tắt Google Analytics -> bấm **Create project**.
+3. Menu bên trái chọn **Build** -> **Realtime Database** -> bấm **Create Database**.
+4. Chọn máy chủ **Singapore (`asia-southeast1`)** -> chọn **Start in test mode** -> bấm **Enable**.
+5. Chuyển sang tab **Rules**, xóa nội dung cũ, dán đoạn JSON dưới đây và bấm **Publish**:
 
 ```json
 {
   "rules": {
-    "rooms": {
-      "$roomKey": {
+    "devices": {
+      "$tvId": {
         ".read": true,
         ".write": true
       }
@@ -29,72 +38,93 @@ Hệ thống gồm **2 phần** hoạt động đồng bộ thời gian thực q
 }
 ```
 
-6. Quay lại tab **Data**, chép lại đường dẫn **Database URL** (có dạng `https://tivi-cua-me-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app`).
-7. Tự chọn cho gia đình một **Mã Phòng Bảo Mật** khó đoán (chỉ gồm chữ, số và gạch ngang, ví dụ: `nha-me-839265`).
+6. Quay lại tab **Data**, copy đường dẫn **Database URL** (dạng `https://tivi-cua-me-xxxx-default-rtdb.asia-southeast1.firebasedatabase.app`).
+7. Tự chọn 1 **Mã phòng gia đình (`Room ID`)** không dấu, không khoảng trắng, ví dụ: `tivi-cho-me` (hoặc `nha-me-839265`).
+
+> **Không cần biên dịch lại APK!** App đã hỗ trợ nhập trực tiếp **Firebase Database URL** + **Room ID** ngay trong màn hình Cài đặt (⚙️) của TV và Remote App.
+> *(Tùy chọn nâng cao: nếu bạn vẫn muốn nhúng sẵn `google-services.json` vào APK khi GitHub Actions build, chỉ cần tạo 2 GitHub Repository Secrets tên `GOOGLE_SERVICES_TV_JSON` và `GOOGLE_SERVICES_REMOTE_JSON` trong Settings -> Secrets and variables -> Actions).*
 
 ---
 
-## Bước 2: Đưa Mã Nguồn Lên GitHub Để Đám Mây Tự Xuất File `.APK` & Trang Web
+## Bước 2: Chuẩn Bị Trên TV TCL (2 phút)
 
-*(Lưu ý: Mã nguồn không chứa bất kỳ mật khẩu hay link Firebase nào của bạn — mọi cấu hình chỉ lưu riêng trên thiết bị của bạn nên để Repository ở chế độ **Public** hoàn toàn an toàn và được miễn phí GitHub Pages HTTPS).*
+### 2.1. Thả tim các kênh hay xem trong FPT Play (rất nên làm)
+- Mở **FPT Play** trên TV TCL -> vào **Truyền hình** -> bấm **Yêu thích (Thả tim)** cho các kênh hay xem (`VTV1 HD`, `VTV2 HD`, `VTV3 HD`, `HTV7`, `HTV9`, `THVL1`...).
+- Việc này giúp Trợ lý tìm thấy kênh ngay ở đầu tab **Yêu thích** chỉ sau 2–3 giây.
 
-1. Tạo một Repository mới trên GitHub (chọn **Public**), ví dụ tên là `tivi-cho-me`.
-2. Trên GitHub repo đó, vào **Settings** -> **Pages** -> mục **Build and deployment (Source)** chọn **GitHub Actions**.
-3. Đẩy thư mục `c:\DungNguyen\personal\AI_projects\tivi-cho-me` lên GitHub bằng các lệnh sau trong PowerShell:
+### 2.2. Bật chế độ Gỡ lỗi (USB/Network Debugging) & xem IP của TV TCL
+1. Trên TV TCL vào **Cài đặt (⚙️)** -> **Hệ thống** -> **Giới thiệu (About)**.
+2. Kéo xuống dòng **Bản dựng Android TV OS (Build)** -> bấm nút **OK** liên tục **7 lần** đến khi hiện *"Bạn đã là nhà phát triển"*.
+3. Quay lại **Hệ thống** -> vào **Tùy chọn nhà phát triển (Developer Options)** -> bật **Gỡ lỗi USB (USB Debugging)** (và **Gỡ lỗi mạng** nếu có).
+4. Vào **Cài đặt** -> **Mạng & Internet** -> bấm vào tên Wi-Fi đang kết nối để xem **Địa chỉ IP** của TV (ví dụ: `192.168.1.55`).
 
-```powershell
+---
+
+## Bước 3: Cài `FptTvHelper.apk` & Cấp Quyền Tự Động Cho TV TCL Bằng Script (2 phút)
+
+1. Trên máy tính Windows (cùng Wi-Fi với TV TCL), tải file `FptTvHelper.apk` từ link:
+   `https://dzungrnguyen-jpg.github.io/tivi-cho-me/FptTvHelper.apk`
+   và lưu vào thư mục `c:\DungNguyen\personal\AI_projects\tivi-cho-me\FptTvHelper.apk`.
+2. Mở **PowerShell** hoặc **Command Prompt (CMD)** và chạy đúng 2 lệnh sau (thay `192.168.1.55` bằng IP thật của TV TCL):
+
+```cmd
 cd c:\DungNguyen\personal\AI_projects\tivi-cho-me
-git init
-git add .
-git commit -m "Khoi tao he thong Tivi Cua Me"
-git branch -M main
-git remote add origin https://github.com/dzungrnguyen-jpg/tivi-cho-me.git
-git push -u origin main
+scripts\setup_tcl_tv.bat 192.168.1.55 FptTvHelper.apk
 ```
 
-4. Chờ khoảng **2–3 phút**, vào tab **Actions** trên GitHub:
-   - Bạn sẽ thấy luồng **Build TV APK & Deploy Web Remote** báo xanh ✅.
-   - Trang Web App của bạn đã sẵn sàng tại: `https://dzungrnguyen-jpg.github.io/tivi-cho-me/`
-   - File cài cho TV cũng có sẵn tại: `https://dzungrnguyen-jpg.github.io/tivi-cho-me/FptTvHelper.apk` (hoặc tải trong mục **Artifacts** của tab Actions).
+*(Trên Mac/Linux chạy: `chmod +x scripts/setup_tcl_tv.sh && ./scripts/setup_tcl_tv.sh 192.168.1.55 FptTvHelper.apk`)*
+
+3. Nhìn lên màn hình TV TCL: nếu hiện bảng **"Cho phép gỡ lỗi USB?"**, tick chọn **Luôn cho phép từ máy tính này** -> bấm **OK**.
+4. Script sẽ **tự động làm toàn bộ 7 việc**:
+   - Kết nối ADB tới TV TCL.
+   - Cài đặt đè `FptTvHelper.apk` (`vn.tivichome.helper`).
+   - Cấp `ACCESS_RESTRICTED_SETTINGS` (cho Android TV 12/13/14).
+   - Bật `vn.tivichome.helper/vn.tivichome.helper.FptAccessibilityService` & `accessibility_enabled 1` (lặp xác nhận 2 lần cho chắc chắn trên Google TV TCL).
+   - Thêm vào Battery Doze Whitelist (`dumpsys deviceidle whitelist`).
+   - Cấp quyền hiển thị nổi `SYSTEM_ALERT_WINDOW` (hiện thông báo *"Đang chuyển sang VTV1..."* và mở app từ nền).
+   - Đặt **Tivi Của Mẹ** làm **Home Launcher mặc định** và tự mở màn hình chính lên ngay.
+
+### 3.1. Nhập kết nối Firebase trên TV TCL (1 lần duy nhất)
+1. Trên giao diện chính mới của TV TCL, bấm remote di chuyển lên góc trên bên phải vào biểu tượng **Cài đặt (⚙️)** -> bấm **OK**.
+2. Kiểm tra 3 dòng **Kiểm tra sức khỏe quyền hệ thống (ADB)** đều phải hiện màu xanh **`ĐÃ BẬT`**.
+3. Nhập:
+   - **Mã phòng gia đình (Room ID):** `tivi-cho-me` (hoặc mã bạn đã chọn ở Bước 1).
+   - **Firebase Database URL:** dán link `https://...firebasedatabase.app` từ Bước 1.
+4. Bấm **Lưu kết nối phòng**. Khi biểu tượng đám mây góc trên phải chuyển sang màu **xanh dương**, TV đã online sẵn sàng!
 
 ---
 
-## Bước 3: Chuẩn Bị 1 Lần Trên TV TCL
+## Bước 4: Cài `TiviRemote.apk` Lên Xiaomi Pad 7 & Điện Thoại 4G/5G (2 phút)
 
-### 3.1. Thả tim 7 kênh của Mẹ trong FPT Play
-1. Mở ứng dụng **FPT Play** trên TV TCL -> vào mục **Truyền hình**.
-2. Tìm và bấm **Yêu thích (Thả tim)** cho đúng 7 kênh: **`VTV3`, `VTV1`, `HTV7`, `HTV9`, `THVL1`, `THVL2`, `THVL3`**.
-   - *Mục đích:* Gom cố định 7 kênh này vào đầu danh sách **Yêu thích**, giúp Trợ lý trên TV dò thấy kênh nhanh gấp 5 lần và không bao giờ bị trôi khi FPT Play thêm kênh mới.
+1. Trên **Xiaomi Pad 7** (của Mẹ) và **Điện thoại 4G/5G** (của bạn), mở trình duyệt vào:
+   `https://dzungrnguyen-jpg.github.io/tivi-cho-me/TiviRemote.apk`
+2. Tải về và bấm cài đặt (nếu Android hỏi *"Cài đặt ứng dụng không rõ nguồn gốc"*, chọn **Cho phép**).
+3. Mở app **Điều Khiển Tivi Của Mẹ**:
+   - Bấm biểu tượng **⚙️** góc trên phải.
+   - Nhập đúng **Room ID** và **Firebase Database URL** giống hệt trên TV TCL -> bấm **Lưu ghép nối Room ID**.
+   - Quay ra màn hình chính: bạn sẽ thấy chấm xanh **`TV Đang Online`** cùng toàn bộ lưới nút kênh TV đồng bộ 1:1 với TV TCL!
 
-### 3.2. Cài đặt `FptTvHelper.apk` lên TV TCL
-- **Cách nhanh không cần USB:** Mở CH Play trên TV TCL, tải app miễn phí **Downloader by AFTVnews** (hoặc **Send Files to TV**), nhập link `https://dzungrnguyen-jpg.github.io/tivi-cho-me/FptTvHelper.apk` để cài đặt (nhớ cấp quyền *Cài đặt ứng dụng không rõ nguồn gốc*).
-- Mở ứng dụng **Tivi Của Mẹ (TV Helper)** trên TV:
-  1. Bấm nút **`1. BẬT QUYỀN TRỢ NĂNG (ACCESSIBILITY)`** -> tìm dòng **Trợ lý Tivi Của Mẹ (Tự chọn kênh FPT Play)** -> gạt sang **BẬT (Allow)**.
-  2. Nhìn lên màn hình TV sẽ thấy dòng địa chỉ nội bộ, ví dụ: `http://192.168.1.55:8765`.
-  3. Lấy điện thoại Samsung (đang bắt cùng Wi-Fi nhà), mở trình duyệt vào đúng địa chỉ `http://192.168.1.55:8765` -> dán **Firebase URL** và **Mã Phòng Bảo Mật** -> bấm **Lưu cấu hình lên TV** (không cần vất vả gõ chữ bằng remote TV!).
-  4. Ngay trên trang đó, bấm thử nút **VTV3** hoặc **THVL1** để xem TV tự mở FPT Play và chọn kênh.
-
-### 3.3. Lưu ý cài đặt nguồn cho TV TCL
-- Vào **Cài đặt TV TCL** -> **Hệ thống** -> **Nguồn & Năng lượng**: bật **Khởi động nhanh (Quick Start / Instant On)** và **Đánh thức qua mạng (Wake on WLAN)** nếu có.
-- Mặc định, app đang để chế độ **Ngủ màn hình đen & tắt tiếng (Giữ Wi-Fi 100%)** khi Mẹ bấm **TẮT TIVI** — chế độ này thoát FPT Play, ngắt tiếng và phủ màn hình đen tuyệt đối nhưng luôn giữ kết nối Wi-Fi nên Mẹ bấm **BẬT TIVI** hay bạn bật từ xa qua 4G lúc nào cũng sáng lên 100%.
+### Mẹo tối ưu riêng cho Xiaomi Pad 7 (HyperOS) của Mẹ:
+- **Sạc bền pin khi cắm lâu:** *Cài đặt -> Pin -> Bảo vệ pin -> Giới hạn sạc 80%*.
+- **Ghim màn hình (chống Mẹ vuốt nhầm thoát app):** *Cài đặt -> Cài đặt bổ sung / Bảo mật -> bật Ghim ứng dụng (App Pinning)*, sau đó ghim app **Điều Khiển Tivi Của Mẹ** ở chế độ nằm ngang 2 cột.
 
 ---
 
-## Bước 4: Cài Lên Điện Thoại Samsung Của Bạn (Điều Khiển 4G/5G)
+## Bước 5: Quản Lý Kênh, Hình Nền & Bật TV Từ Xa (Admin Panel)
 
-1. Mở trình duyệt Chrome trên điện thoại Samsung vào:
-   `https://dzungrnguyen-jpg.github.io/tivi-cho-me/?mode=admin`
-2. Kéo xuống mục cuối, dán **Firebase URL** và **Mã Phòng Bảo Mật** -> bấm **Lưu kết nối trên máy này**.
-3. Bấm menu `⋮` góc phải Chrome -> chọn **Thêm vào màn hình chính (Add to Home screen)** -> chọn **Cài đặt**.
-4. Bấm nút **📋 Chép Link cài cho Tablet Mẹ** rồi gửi link đó qua Zalo (hoặc tin nhắn) sang máy Xiaomi Pad 7.
+Ngay trên **Điện thoại 4G/5G** (hoặc Xiaomi Pad 7), bấm **⚙️** góc trên phải để điều khiển từ xa mọi cấu hình của TV:
+- **Thêm / Sửa / Xóa / Sắp xếp kênh FPT Play:** Bấm **Thêm kênh** hoặc biểu tượng **✏️ / ↑ / ↓ / 🗑️** — danh sách kênh trên màn hình chính TV TCL sẽ tự cập nhật ngay lập tức.
+- **Đổi hình nền TV từ xa:** Dán link ảnh đẹp vào ô **URL hình nền TV** -> bấm **Đẩy cấu hình lên TV ngay**.
+- **Bật TV bằng Wake-on-LAN (khi ở nhà cùng Wi-Fi):** Xem địa chỉ MAC Wi-Fi của TV TCL trong *Cài đặt TV -> Mạng & Internet*, nhập vào ô **Địa chỉ MAC TV TCL** (ví dụ `AA:BB:CC:DD:EE:FF`) -> bấm **Đẩy cấu hình lên TV ngay**.
 
 ---
 
-## Bước 5: Cài Lên Xiaomi Pad 7 Cho Mẹ (Tối Ưu HyperOS & Chống Bấm Thoát)
+## Xử Lý Nhanh Lỗi Thường Gặp
 
-1. Trên **Xiaomi Pad 7**, bấm mở đường link bạn vừa gửi từ Samsung -> trang web sẽ **tự động nạp sẵn Firebase URL & Mã phòng** và chuyển thẳng vào **Giao diện 12 ô lớn của Mẹ**!
-2. Bấm menu `⋮` góc phải Chrome -> chọn **Thêm vào màn hình chính (Add to Home screen)** -> đặt tên **`Tivi Của Mẹ`**. Mở icon **`Tivi Của Mẹ`** từ màn hình chính để chạy Full màn hình không còn thanh địa chỉ.
-3. **3 thiết lập quan trọng trên Xiaomi Pad 7 (HyperOS) cho Mẹ dùng bền bỉ:**
-   - **Bảo vệ pin khi cắm sạc thường xuyên:** Vào *Cài đặt* -> *Pin* -> *Bảo vệ pin* -> bật **Giới hạn sạc ở mức 80%**.
-   - **Giọng đọc tiếng Việt rõ ràng:** Vào *Cài đặt* -> *Cài đặt bổ sung* -> *Ngôn ngữ & Nhập liệu* -> *Đầu ra văn bản thành giọng nói* -> chọn **Dịch vụ giọng nói của Google (Tiếng Việt)**.
-   - **Ghim màn hình (Chống Mẹ lỡ tay vuốt thoát ứng dụng):** Vào *Cài đặt* -> *Bảo mật & Mật khẩu* (hoặc *Cài đặt bổ sung*) -> bật **Ghim ứng dụng (App Pinning)**. Sau đó mở `Tivi Của Mẹ`, vào đa nhiệm bấm giữ icon chọn **Ghim** — từ đó Mẹ chỉ thao tác trong đúng bảng 12 nút kênh Tivi, không bao giờ lạc ra màn hình khác!
+1. **Remote App hiện thanh cảnh báo ĐỎ "TV TCL đang bị tắt quyền ADB":**
+   - Chạy lại lệnh `scripts\setup_tcl_tv.bat <IP_TV_TCL> FptTvHelper.apk` trên máy tính (chỉ mất 10 giây) để bật lại đủ 3 quyền.
+2. **Bấm nút kênh nhưng FPT Play không tự chọn đúng kênh:**
+   - Đảm bảo kênh đó đã được **Thả tim (Yêu thích)** trong FPT Play.
+   - Trong mục **⚙️ -> Sửa kênh** trên Remote App, kiểm tra ô **Từ khóa nhận diện (`fptKeyword`)** khớp đúng tên hiện trong FPT Play (ví dụ `VTV1 HD` hoặc `THVL1`) và tăng **Độ trễ (ms)** lên `2800`–`3500` nếu mạng nhà mở FPT Play hơi chậm.
+3. **Bấm Tắt TV rồi sau đó không bật lại được qua 4G:**
+   - Trong **⚙️ -> Cấu hình TV từ xa**, chọn chế độ **`Ngủ màn hình đen (Giữ Wi-Fi)`** (mặc định). Chế độ này tắt tiếng và phủ đen màn hình hoàn toàn nhưng vẫn giữ Wi-Fi 24/7 để bật sáng ngay qua 4G/5G.

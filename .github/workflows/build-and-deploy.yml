@@ -49,6 +49,18 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Nạp google-services.json từ GitHub Secrets (tùy chọn)
+        env:
+          GOOGLE_SERVICES_TV_JSON: ${{ secrets.GOOGLE_SERVICES_TV_JSON }}
+          GOOGLE_SERVICES_REMOTE_JSON: ${{ secrets.GOOGLE_SERVICES_REMOTE_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_TV_JSON" ]; then
+            echo "$GOOGLE_SERVICES_TV_JSON" > tv-launcher/google-services.json
+          fi
+          if [ -n "$GOOGLE_SERVICES_REMOTE_JSON" ]; then
+            echo "$GOOGLE_SERVICES_REMOTE_JSON" > remote-app/google-services.json
+          fi
+
       - name: Biên dịch :tv-launcher và :remote-app
         run: gradle :tv-launcher:assembleDebug :remote-app:assembleDebug --no-daemon
 
